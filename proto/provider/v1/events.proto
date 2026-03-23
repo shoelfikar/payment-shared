@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package provider.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1";
+
+// WebhookReceived is sent on provider.events.v1 with reference_id as its key.
+// It has no status or amount, because a webhook only triggers a lookup.
+message WebhookReceived {
+  // The same for a webhook that the provider sends again.
+  string event_id = 1;
+  common.v1.Provider provider = 2;
+  string reference_id = 3;
+  WebhookSubject subject = 4;
+  google.protobuf.Timestamp received_at = 5;
+}
+
+enum WebhookSubject {
+  WEBHOOK_SUBJECT_UNSPECIFIED = 0;
+  WEBHOOK_SUBJECT_PAYMENT = 1;
+  WEBHOOK_SUBJECT_REFUND = 2;
+}
