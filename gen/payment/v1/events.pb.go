@@ -124,7 +124,7 @@ type PaymentEvent_Paid struct {
 
 func (*PaymentEvent_Paid) isPaymentEvent_Kind() {}
 
-// PaymentPaid is sent exactly once per payment.
+// PaymentPaid is written once per payment. Kafka can still deliver it again.
 type PaymentPaid struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	OrderReference string                 `protobuf:"bytes,1,opt,name=order_reference,json=orderReference,proto3" json:"order_reference,omitempty"`
