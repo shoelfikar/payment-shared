@@ -4,10 +4,13 @@ Kode Go bersama untuk Payment Orchestration Gateway. Repository ini dipasang seb
 
 | Folder | Isi |
 |---|---|
+| `proto/` | Kontrak gRPC dan event Kafka |
+| `gen/` | Kode Go hasil generate dari `proto/`. Jangan diubah dengan tangan |
 | `kit/config` | Pembaca konfigurasi. Menolak Xendit key yang bukan test mode |
 
 ```bash
 make test
 make lint
 make vuln
+make proto   # setelah mengubah proto/
 ```

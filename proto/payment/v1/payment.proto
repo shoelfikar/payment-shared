@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package payment.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1";
+
+// PaymentService owns payments and their attempts. Only gateway-service calls
+// it. Errors carry a google.rpc.ErrorInfo whose reason is an ErrorReason name.
+service PaymentService {
+  // CreatePayment stores the payment and its first attempt before a provider is
+  // called. An unknown provider result is not an error: the payment comes back
+  // with an attempt in ATTEMPT_STATUS_UNKNOWN.
+  rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
+
+  // GetPayment returns the payment with every attempt, oldest first.
+  rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+}
+
+message CreatePaymentRequest {
+  string merchant_id = 1;
+  // The key that the merchant sent. It is never passed on to a provider.
+  string idempotency_key = 2;
+  // SHA-256 of the HTTP method, path and body.
+  bytes request_hash = 3;
+  string order_reference = 4;
+  int64 amount_idr = 5;
+  common.v1.Method method = 6;
+  // Required for OVO only. It must never be logged in full.
+  string customer_phone = 7;
+}
+
+message CreatePaymentResponse {
+  Payment payment = 1;
+  // True when this is the stored answer to an earlier request.
+  bool replayed = 2;
+}
+
+message GetPaymentRequest {
+  string merchant_id = 1;
+  string payment_id = 2;
+}
+
+message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message Payment {
+  string id = 1;
+  string order_reference = 2;
+  int64 amount_idr = 3;
+  PaymentStatus status = 4;
+  // The random part of the payment page address.
+  string checkout_token = 5;
+  google.protobuf.Timestamp created_at = 6;
+  google.protobuf.Timestamp expires_at = 7;
+  // Set while an OVO attempt blocks new attempts.
+  google.protobuf.Timestamp locked_until = 8;
+  repeated Attempt attempts = 9;
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_OPEN = 1;
+  PAYMENT_STATUS_PAID = 2;
+  // Money that arrives later still turns it into PAYMENT_STATUS_PAID.
+  PAYMENT_STATUS_EXPIRED = 3;
+}
+
+message Attempt {
+  string id = 1;
+  common.v1.Method method = 2;
+  common.v1.Provider provider = 3;
+  string reference_id = 4;
+  AttemptStatus status = 5;
+  // Set for ATTEMPT_STATUS_NOT_CREATED only.
+  NotCreatedReason not_created_reason = 6;
+  common.v1.Instruction instruction = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp expires_at = 9;
+}
+
+enum AttemptStatus {
+  ATTEMPT_STATUS_UNSPECIFIED = 0;
+  ATTEMPT_STATUS_SENDING = 1;
+  ATTEMPT_STATUS_UNKNOWN = 2;
+  ATTEMPT_STATUS_PENDING = 3;
+  ATTEMPT_STATUS_PAID = 4;
+  ATTEMPT_STATUS_FAILED = 5;
+  ATTEMPT_STATUS_EXPIRED = 6;
+  ATTEMPT_STATUS_NOT_CREATED = 7;
+}
+
+enum NotCreatedReason {
+  NOT_CREATED_REASON_UNSPECIFIED = 0;
+  NOT_CREATED_REASON_NOT_SENT = 1;
+  NOT_CREATED_REASON_REJECTED = 2;
+  NOT_CREATED_REASON_NOT_FOUND = 3;
+}
+
+enum ErrorReason {
+  ERROR_REASON_UNSPECIFIED = 0;
+  // ALREADY_EXISTS, HTTP 409. The metadata has the payment_id.
+  ERROR_REASON_ORDER_REFERENCE_USED = 1;
+  // ABORTED, HTTP 409 with Retry-After.
+  ERROR_REASON_REQUEST_IN_PROGRESS = 2;
+  // FAILED_PRECONDITION, HTTP 422.
+  ERROR_REASON_IDEMPOTENCY_KEY_REUSED = 3;
+  // UNAVAILABLE, HTTP 503. The answer is not stored for the key.
+  ERROR_REASON_PROVIDERS_UNAVAILABLE = 4;
+}
