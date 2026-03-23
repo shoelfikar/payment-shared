@@ -19,7 +19,7 @@ message PaymentEvent {
   }
 }
 
-// PaymentPaid is sent exactly once per payment.
+// PaymentPaid is written once per payment. Kafka can still deliver it again.
 message PaymentPaid {
   string order_reference = 1;
   int64 amount_idr = 2;
