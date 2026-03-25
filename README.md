@@ -6,6 +6,8 @@ Kode Go bersama untuk Payment Orchestration Gateway. Repository ini dipasang seb
 |---|---|
 | `proto/` | Kontrak gRPC dan event Kafka |
 | `gen/` | Kode Go hasil generate dari `proto/`. Jangan diubah dengan tangan |
+| `kit/rpc` | gRPC antar service dengan mTLS dan daftar pemanggil per method |
+| `kit/devcert`, `cmd/dev-certs` | Sertifikat untuk pengembangan dan tes. Jangan dipakai di produksi |
 | `kit/config` | Pembaca konfigurasi. Menolak Xendit key yang bukan test mode |
 
 ```bash
