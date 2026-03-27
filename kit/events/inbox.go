@@ -12,8 +12,13 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/twmb/franz-go/pkg/kgo"
+	otelcodes "go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"github.com/shoelfikar/payment-shared/kit/telemetry"
 )
 
 const (
@@ -90,12 +95,17 @@ type consumer struct {
 
 // process returns when r is applied, is in the dead letter topic, or ctx ends.
 func (c consumer) process(ctx context.Context, r *kgo.Record) {
+	ctx = propagation.TraceContext{}.Extract(ctx, propagation.MapCarrier{traceHeader: header(r, traceHeader)})
+	ctx, span := tracer.Start(ctx, "process "+r.Topic, trace.WithSpanKind(trace.SpanKindConsumer))
+	defer span.End()
+	ctx = telemetry.With(ctx, "event_id", header(r, idHeader))
 	wait := firstWait
 	for try := 1; ctx.Err() == nil; {
 		err := c.once(ctx, r)
 		if err == nil || ctx.Err() != nil {
 			return
 		}
+		span.RecordError(err)
 		log := slog.With("topic", r.Topic, "partition", r.Partition, "offset", r.Offset, "error", err)
 		// While our database or another service is down every event fails, and
 		// none of them is broken.
@@ -106,6 +116,7 @@ func (c consumer) process(ctx context.Context, r *kgo.Record) {
 		}
 		if try == maxTries {
 			log.ErrorContext(ctx, "event goes to the dead letter topic")
+			span.SetStatus(otelcodes.Error, "dead letter")
 			c.bury(ctx, r, err)
 			return
 		}
@@ -124,12 +135,7 @@ func (c consumer) once(ctx context.Context, r *kgo.Record) (err error) {
 	}()
 	ctx, cancel := context.WithTimeout(ctx, tryTimeout)
 	defer cancel()
-	e := Event{Topic: r.Topic, Key: string(r.Key), Value: r.Value}
-	for _, h := range r.Headers {
-		if h.Key == idHeader {
-			e.ID = string(h.Value)
-		}
-	}
+	e := Event{ID: header(r, idHeader), Topic: r.Topic, Key: string(r.Key), Value: r.Value}
 	if e.ID == "" {
 		return errors.New("event has no ID")
 	}
@@ -146,6 +152,15 @@ func (c consumer) once(ctx context.Context, r *kgo.Record) (err error) {
 		}
 		return apply(tx)
 	})
+}
+
+func header(r *kgo.Record, key string) string {
+	for _, h := range r.Headers {
+		if h.Key == key {
+			return string(h.Value)
+		}
+	}
+	return ""
 }
 
 // bury copies r to the dead letter topic. It does not give up, because the
