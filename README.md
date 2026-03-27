@@ -8,6 +8,7 @@ Kode Go bersama untuk Payment Orchestration Gateway. Repository ini dipasang seb
 | `gen/` | Kode Go hasil generate dari `proto/`. Jangan diubah dengan tangan |
 | `kit/rpc` | gRPC antar service dengan mTLS dan daftar pemanggil per method |
 | `kit/db` | Koneksi Postgres dan migrasi saat service mulai |
+| `kit/events` | Outbox, inbox, percobaan ulang, dan dead letter topic untuk Kafka. Tabelnya ada di migrasi service, dan ujinya di payment-platform |
 | `kit/devcert`, `cmd/dev-certs` | Sertifikat untuk pengembangan dan tes. Jangan dipakai di produksi |
 | `kit/config` | Pembaca konfigurasi. Menolak Xendit key yang bukan test mode |
 
