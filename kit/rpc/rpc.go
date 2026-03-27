@@ -15,6 +15,7 @@ import (
 	"slices"
 	"time"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
@@ -35,6 +36,7 @@ func NewServer(callers Callers) (*grpc.Server, error) {
 	}
 	return grpc.NewServer(
 		grpc.Creds(credentials.NewTLS(cfg)),
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.UnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
 			if err := callers.check(ctx, info.FullMethod); err != nil {
 				return nil, err
@@ -70,7 +72,10 @@ func Dial(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 	if err != nil {
 		return nil, err
 	}
-	return grpc.NewClient(target, append(opts, grpc.WithTransportCredentials(credentials.NewTLS(cfg)), grpc.WithDisableRetry())...)
+	return grpc.NewClient(target, append(opts,
+		grpc.WithTransportCredentials(credentials.NewTLS(cfg)),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithDisableRetry())...)
 }
 
 func (c Callers) check(ctx context.Context, method string) error {
