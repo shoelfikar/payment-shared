@@ -15,15 +15,19 @@ import (
 	"github.com/twmb/franz-go/pkg/kadm"
 	"github.com/twmb/franz-go/pkg/kerr"
 	"github.com/twmb/franz-go/pkg/kgo"
+	"go.opentelemetry.io/otel"
 )
 
 const (
 	ProviderEvents = "provider.events.v1" // the key is reference_id
 	PaymentEvents  = "payment.events.v1"  // the key is payment_id
 
-	deadLetter = ".dlq"
-	idHeader   = "event_id"
+	deadLetter  = ".dlq"
+	idHeader    = "event_id"
+	traceHeader = "traceparent"
 )
+
+var tracer = otel.Tracer("github.com/shoelfikar/payment-shared/kit/events")
 
 var topics = []string{ProviderEvents, PaymentEvents}
 

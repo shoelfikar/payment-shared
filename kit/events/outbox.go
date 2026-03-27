@@ -10,6 +10,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/twmb/franz-go/pkg/kgo"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // Write puts e in the outbox. Relay sends it after tx commits. To keep the order
@@ -19,7 +21,12 @@ func Write(ctx context.Context, tx pgx.Tx, e Event) error {
 	if e.ID == "" || !slices.Contains(topics, e.Topic) || len(e.Value) > 512<<10 {
 		return fmt.Errorf("event %q for topic %q with %d bytes cannot be sent", e.ID, e.Topic, len(e.Value))
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO outbox (event_id, topic, key, value) VALUES ($1, $2, $3, $4)`, e.ID, e.Topic, e.Key, e.Value)
+	// The request ends before Relay runs, so the row remembers its trace.
+	ctx, span := tracer.Start(ctx, "send "+e.Topic, trace.WithSpanKind(trace.SpanKindProducer))
+	defer span.End()
+	header := propagation.MapCarrier{}
+	propagation.TraceContext{}.Inject(ctx, header)
+	_, err := tx.Exec(ctx, `INSERT INTO outbox (event_id, topic, key, value, traceparent) VALUES ($1, $2, $3, $4, $5)`, e.ID, e.Topic, e.Key, e.Value, header[traceHeader])
 	return err
 }
 
@@ -55,7 +62,7 @@ func relay(ctx context.Context, db *pgxpool.Pool, k *kgo.Client) error {
 		if err := tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtext('outbox'))`).Scan(&alone); err != nil || !alone {
 			return err
 		}
-		rows, err := tx.Query(ctx, `SELECT id, event_id, topic, key, value FROM outbox ORDER BY id LIMIT 200`)
+		rows, err := tx.Query(ctx, `SELECT id, event_id, topic, key, value, traceparent FROM outbox ORDER BY id LIMIT 200`)
 		if err != nil {
 			return err
 		}
@@ -64,11 +71,12 @@ func relay(ctx context.Context, db *pgxpool.Pool, k *kgo.Client) error {
 		for rows.Next() {
 			var id int64
 			var e Event
-			if err := rows.Scan(&id, &e.ID, &e.Topic, &e.Key, &e.Value); err != nil {
+			var parent string
+			if err := rows.Scan(&id, &e.ID, &e.Topic, &e.Key, &e.Value, &parent); err != nil {
 				return err
 			}
 			ids = append(ids, id)
-			records = append(records, &kgo.Record{Topic: e.Topic, Key: []byte(e.Key), Value: e.Value, Headers: []kgo.RecordHeader{{Key: idHeader, Value: []byte(e.ID)}}})
+			records = append(records, &kgo.Record{Topic: e.Topic, Key: []byte(e.Key), Value: e.Value, Headers: []kgo.RecordHeader{{Key: idHeader, Value: []byte(e.ID)}, {Key: traceHeader, Value: []byte(parent)}}})
 		}
 		if err := rows.Err(); err != nil {
 			return err
