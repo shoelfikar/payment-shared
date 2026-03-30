@@ -1,0 +1,7 @@
+version: v2
+modules:
+  - path: proto
+lint:
+  use: [STANDARD, COMMENT_RPC]
+breaking:
+  use: [FILE]

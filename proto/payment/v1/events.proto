@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package payment.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1";
+
+// PaymentEvent is sent on payment.events.v1 with payment_id as its key. It can
+// arrive more than once with the same event_id.
+message PaymentEvent {
+  string event_id = 1;
+  string payment_id = 2;
+  string merchant_id = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  // A consumer skips a kind that it does not know.
+  oneof kind {
+    PaymentPaid paid = 5;
+  }
+}
+
+// PaymentPaid is written once per payment. Kafka can still deliver it again.
+message PaymentPaid {
+  string order_reference = 1;
+  int64 amount_idr = 2;
+}

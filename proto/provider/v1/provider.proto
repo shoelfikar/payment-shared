@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package provider.v1;
+
+import "common/v1/common.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1";
+
+// ProviderService talks to Xendit, Midtrans and DOKU. Only payment-service
+// calls it.
+service ProviderService {
+  // SelectProvider picks the first provider that is enabled for the method and
+  // whose circuit breaker is not open. The caller stores its choice before it
+  // creates the transaction. UNAVAILABLE means that no provider is left.
+  rpc SelectProvider(SelectProviderRequest) returns (SelectProviderResponse);
+
+  // CreateTransaction sends one request to the provider and never repeats it.
+  // A gRPC error counts as OUTCOME_AMBIGUOUS, because the request may already
+  // have reached the provider. Clients must not retry this call.
+  rpc CreateTransaction(CreateTransactionRequest) returns (CreateTransactionResponse);
+
+  // FindTransactions looks for our reference at the provider. An empty list
+  // means that the provider answered and knows nothing. A failed lookup is a
+  // gRPC error, never an empty list.
+  rpc FindTransactions(FindTransactionsRequest) returns (FindTransactionsResponse);
+}
+
+message SelectProviderRequest {
+  common.v1.Method method = 1;
+  // Providers that already refused or failed for this payment.
+  repeated common.v1.Provider exclude = 2;
+}
+
+message SelectProviderResponse {
+  common.v1.Provider provider = 1;
+}
+
+message CreateTransactionRequest {
+  common.v1.Provider provider = 1;
+  common.v1.Method method = 2;
+  // Our unique ID for this attempt.
+  string reference_id = 3;
+  // Stored with the attempt and the same for every request about it. DOKU gets
+  // it as X-EXTERNAL-ID and Midtrans as Idempotency-Key.
+  string provider_key = 4;
+  int64 amount_idr = 5;
+  google.protobuf.Timestamp expires_at = 6;
+  // Required for OVO only. It must never be logged in full.
+  string customer_phone = 7;
+  // Where a wallet sends the customer back to.
+  string return_url = 8;
+}
+
+message CreateTransactionResponse {
+  Outcome outcome = 1;
+  // Set for OUTCOME_CONFIRMED only.
+  Transaction transaction = 2;
+  // The code of the provider, for the admin and the logs.
+  string provider_code = 3;
+}
+
+enum Outcome {
+  // Treat it as OUTCOME_AMBIGUOUS.
+  OUTCOME_UNSPECIFIED = 0;
+  // The provider answered with a status that we know.
+  OUTCOME_CONFIRMED = 1;
+  // Not one byte of the request was sent.
+  OUTCOME_NOT_SENT = 2;
+  // The provider clearly refused the request.
+  OUTCOME_REJECTED = 3;
+  // Everything else. The transaction may exist.
+  OUTCOME_AMBIGUOUS = 4;
+}
+
+message Transaction {
+  string provider_transaction_id = 1;
+  TransactionStatus status = 2;
+  int64 amount_idr = 3;
+  // Missing when a lookup does not return it, as for QRIS at Midtrans.
+  common.v1.Instruction instruction = 4;
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+enum TransactionStatus {
+  // The provider sent a status that we do not know. It changes nothing.
+  TRANSACTION_STATUS_UNSPECIFIED = 0;
+  TRANSACTION_STATUS_PENDING = 1;
+  TRANSACTION_STATUS_PAID = 2;
+  TRANSACTION_STATUS_FAILED = 3;
+  TRANSACTION_STATUS_EXPIRED = 4;
+}
+
+message FindTransactionsRequest {
+  common.v1.Provider provider = 1;
+  common.v1.Method method = 2;
+  string reference_id = 3;
+}
+
+message FindTransactionsResponse {
+  // One reference can have several transactions, and each may be paid.
+  repeated Transaction transactions = 1;
+}

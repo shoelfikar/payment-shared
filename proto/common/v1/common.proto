@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "github.com/shoelfikar/payment-shared/gen/common/v1;commonv1";
+
+enum Provider {
+  PROVIDER_UNSPECIFIED = 0;
+  PROVIDER_XENDIT = 1;
+  PROVIDER_MIDTRANS = 2;
+  PROVIDER_DOKU = 3;
+}
+
+enum Method {
+  METHOD_UNSPECIFIED = 0;
+  METHOD_QRIS = 1;
+  METHOD_VA = 2;
+  METHOD_OVO = 3;
+  METHOD_DANA = 4;
+  METHOD_SHOPEEPAY = 5;
+}
+
+// Instruction is what the payment page shows. It is not set for OVO, where the
+// customer pays from a notification on the phone.
+message Instruction {
+  oneof kind {
+    string qr_string = 1;
+    VirtualAccount virtual_account = 2;
+    // A page or app of the wallet where the customer approves the payment.
+    string redirect_url = 3;
+  }
+}
+
+message VirtualAccount {
+  string bank = 1;
+  string number = 2;
+}
