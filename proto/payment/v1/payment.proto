@@ -17,6 +17,10 @@ service PaymentService {
 
   // GetPayment returns the payment with every attempt, oldest first.
   rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
+
+  // GetCheckout returns the payment of a payment page. Its token is the only
+  // proof that the caller may see it.
+  rpc GetCheckout(GetCheckoutRequest) returns (GetCheckoutResponse);
 }
 
 message CreatePaymentRequest {
@@ -44,6 +48,15 @@ message GetPaymentRequest {
 }
 
 message GetPaymentResponse {
+  Payment payment = 1;
+}
+
+message GetCheckoutRequest {
+  // It must never be logged.
+  string checkout_token = 1;
+}
+
+message GetCheckoutResponse {
   Payment payment = 1;
 }
 

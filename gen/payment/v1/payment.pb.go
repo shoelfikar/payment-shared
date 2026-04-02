@@ -495,6 +495,95 @@ func (x *GetPaymentResponse) GetPayment() *Payment {
 	return nil
 }
 
+type GetCheckoutRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// It must never be logged.
+	CheckoutToken string `protobuf:"bytes,1,opt,name=checkout_token,json=checkoutToken,proto3" json:"checkout_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCheckoutRequest) Reset() {
+	*x = GetCheckoutRequest{}
+	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCheckoutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCheckoutRequest) ProtoMessage() {}
+
+func (x *GetCheckoutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCheckoutRequest.ProtoReflect.Descriptor instead.
+func (*GetCheckoutRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetCheckoutRequest) GetCheckoutToken() string {
+	if x != nil {
+		return x.CheckoutToken
+	}
+	return ""
+}
+
+type GetCheckoutResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payment       *Payment               `protobuf:"bytes,1,opt,name=payment,proto3" json:"payment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCheckoutResponse) Reset() {
+	*x = GetCheckoutResponse{}
+	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCheckoutResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCheckoutResponse) ProtoMessage() {}
+
+func (x *GetCheckoutResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCheckoutResponse.ProtoReflect.Descriptor instead.
+func (*GetCheckoutResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetCheckoutResponse) GetPayment() *Payment {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
 type Payment struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -514,7 +603,7 @@ type Payment struct {
 
 func (x *Payment) Reset() {
 	*x = Payment{}
-	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -526,7 +615,7 @@ func (x *Payment) String() string {
 func (*Payment) ProtoMessage() {}
 
 func (x *Payment) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[4]
+	mi := &file_payment_v1_payment_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -539,7 +628,7 @@ func (x *Payment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Payment.ProtoReflect.Descriptor instead.
 func (*Payment) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{4}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Payment) GetId() string {
@@ -623,7 +712,7 @@ type Attempt struct {
 
 func (x *Attempt) Reset() {
 	*x = Attempt{}
-	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	mi := &file_payment_v1_payment_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -635,7 +724,7 @@ func (x *Attempt) String() string {
 func (*Attempt) ProtoMessage() {}
 
 func (x *Attempt) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[5]
+	mi := &file_payment_v1_payment_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -648,7 +737,7 @@ func (x *Attempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attempt.ProtoReflect.Descriptor instead.
 func (*Attempt) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{5}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Attempt) GetId() string {
@@ -739,6 +828,10 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x02 \x01(\tR\tpaymentId\"C\n" +
 	"\x12GetPaymentResponse\x12-\n" +
+	"\apayment\x18\x01 \x01(\v2\x13.payment.v1.PaymentR\apayment\";\n" +
+	"\x12GetCheckoutRequest\x12%\n" +
+	"\x0echeckout_token\x18\x01 \x01(\tR\rcheckoutToken\"D\n" +
+	"\x13GetCheckoutResponse\x12-\n" +
 	"\apayment\x18\x01 \x01(\v2\x13.payment.v1.PaymentR\apayment\"\xa1\x03\n" +
 	"\aPayment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
@@ -789,11 +882,12 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"!ERROR_REASON_ORDER_REFERENCE_USED\x10\x01\x12$\n" +
 	" ERROR_REASON_REQUEST_IN_PROGRESS\x10\x02\x12'\n" +
 	"#ERROR_REASON_IDEMPOTENCY_KEY_REUSED\x10\x03\x12&\n" +
-	"\"ERROR_REASON_PROVIDERS_UNAVAILABLE\x10\x042\xb3\x01\n" +
+	"\"ERROR_REASON_PROVIDERS_UNAVAILABLE\x10\x042\x83\x02\n" +
 	"\x0ePaymentService\x12T\n" +
 	"\rCreatePayment\x12 .payment.v1.CreatePaymentRequest\x1a!.payment.v1.CreatePaymentResponse\x12K\n" +
 	"\n" +
-	"GetPayment\x12\x1d.payment.v1.GetPaymentRequest\x1a\x1e.payment.v1.GetPaymentResponseB?Z=github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1b\x06proto3"
+	"GetPayment\x12\x1d.payment.v1.GetPaymentRequest\x1a\x1e.payment.v1.GetPaymentResponse\x12N\n" +
+	"\vGetCheckout\x12\x1e.payment.v1.GetCheckoutRequest\x1a\x1f.payment.v1.GetCheckoutResponseB?Z=github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1b\x06proto3"
 
 var (
 	file_payment_v1_payment_proto_rawDescOnce sync.Once
@@ -808,7 +902,7 @@ func file_payment_v1_payment_proto_rawDescGZIP() []byte {
 }
 
 var file_payment_v1_payment_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_payment_v1_payment_proto_goTypes = []any{
 	(PaymentStatus)(0),            // 0: payment.v1.PaymentStatus
 	(AttemptStatus)(0),            // 1: payment.v1.AttemptStatus
@@ -818,38 +912,43 @@ var file_payment_v1_payment_proto_goTypes = []any{
 	(*CreatePaymentResponse)(nil), // 5: payment.v1.CreatePaymentResponse
 	(*GetPaymentRequest)(nil),     // 6: payment.v1.GetPaymentRequest
 	(*GetPaymentResponse)(nil),    // 7: payment.v1.GetPaymentResponse
-	(*Payment)(nil),               // 8: payment.v1.Payment
-	(*Attempt)(nil),               // 9: payment.v1.Attempt
-	(v1.Method)(0),                // 10: common.v1.Method
-	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
-	(v1.Provider)(0),              // 12: common.v1.Provider
-	(*v1.Instruction)(nil),        // 13: common.v1.Instruction
+	(*GetCheckoutRequest)(nil),    // 8: payment.v1.GetCheckoutRequest
+	(*GetCheckoutResponse)(nil),   // 9: payment.v1.GetCheckoutResponse
+	(*Payment)(nil),               // 10: payment.v1.Payment
+	(*Attempt)(nil),               // 11: payment.v1.Attempt
+	(v1.Method)(0),                // 12: common.v1.Method
+	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
+	(v1.Provider)(0),              // 14: common.v1.Provider
+	(*v1.Instruction)(nil),        // 15: common.v1.Instruction
 }
 var file_payment_v1_payment_proto_depIdxs = []int32{
-	10, // 0: payment.v1.CreatePaymentRequest.method:type_name -> common.v1.Method
-	8,  // 1: payment.v1.CreatePaymentResponse.payment:type_name -> payment.v1.Payment
-	8,  // 2: payment.v1.GetPaymentResponse.payment:type_name -> payment.v1.Payment
-	0,  // 3: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
-	11, // 4: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	11, // 5: payment.v1.Payment.expires_at:type_name -> google.protobuf.Timestamp
-	11, // 6: payment.v1.Payment.locked_until:type_name -> google.protobuf.Timestamp
-	9,  // 7: payment.v1.Payment.attempts:type_name -> payment.v1.Attempt
-	10, // 8: payment.v1.Attempt.method:type_name -> common.v1.Method
-	12, // 9: payment.v1.Attempt.provider:type_name -> common.v1.Provider
-	1,  // 10: payment.v1.Attempt.status:type_name -> payment.v1.AttemptStatus
-	2,  // 11: payment.v1.Attempt.not_created_reason:type_name -> payment.v1.NotCreatedReason
-	13, // 12: payment.v1.Attempt.instruction:type_name -> common.v1.Instruction
-	11, // 13: payment.v1.Attempt.created_at:type_name -> google.protobuf.Timestamp
-	11, // 14: payment.v1.Attempt.expires_at:type_name -> google.protobuf.Timestamp
-	4,  // 15: payment.v1.PaymentService.CreatePayment:input_type -> payment.v1.CreatePaymentRequest
-	6,  // 16: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
-	5,  // 17: payment.v1.PaymentService.CreatePayment:output_type -> payment.v1.CreatePaymentResponse
-	7,  // 18: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.GetPaymentResponse
-	17, // [17:19] is the sub-list for method output_type
-	15, // [15:17] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	12, // 0: payment.v1.CreatePaymentRequest.method:type_name -> common.v1.Method
+	10, // 1: payment.v1.CreatePaymentResponse.payment:type_name -> payment.v1.Payment
+	10, // 2: payment.v1.GetPaymentResponse.payment:type_name -> payment.v1.Payment
+	10, // 3: payment.v1.GetCheckoutResponse.payment:type_name -> payment.v1.Payment
+	0,  // 4: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
+	13, // 5: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	13, // 6: payment.v1.Payment.expires_at:type_name -> google.protobuf.Timestamp
+	13, // 7: payment.v1.Payment.locked_until:type_name -> google.protobuf.Timestamp
+	11, // 8: payment.v1.Payment.attempts:type_name -> payment.v1.Attempt
+	12, // 9: payment.v1.Attempt.method:type_name -> common.v1.Method
+	14, // 10: payment.v1.Attempt.provider:type_name -> common.v1.Provider
+	1,  // 11: payment.v1.Attempt.status:type_name -> payment.v1.AttemptStatus
+	2,  // 12: payment.v1.Attempt.not_created_reason:type_name -> payment.v1.NotCreatedReason
+	15, // 13: payment.v1.Attempt.instruction:type_name -> common.v1.Instruction
+	13, // 14: payment.v1.Attempt.created_at:type_name -> google.protobuf.Timestamp
+	13, // 15: payment.v1.Attempt.expires_at:type_name -> google.protobuf.Timestamp
+	4,  // 16: payment.v1.PaymentService.CreatePayment:input_type -> payment.v1.CreatePaymentRequest
+	6,  // 17: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
+	8,  // 18: payment.v1.PaymentService.GetCheckout:input_type -> payment.v1.GetCheckoutRequest
+	5,  // 19: payment.v1.PaymentService.CreatePayment:output_type -> payment.v1.CreatePaymentResponse
+	7,  // 20: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.GetPaymentResponse
+	9,  // 21: payment.v1.PaymentService.GetCheckout:output_type -> payment.v1.GetCheckoutResponse
+	19, // [19:22] is the sub-list for method output_type
+	16, // [16:19] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_payment_v1_payment_proto_init() }
@@ -863,7 +962,7 @@ func file_payment_v1_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_v1_payment_proto_rawDesc), len(file_payment_v1_payment_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
