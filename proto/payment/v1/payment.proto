@@ -21,6 +21,14 @@ service PaymentService {
   // GetCheckout returns the payment of a payment page. Its token is the only
   // proof that the caller may see it.
   rpc GetCheckout(GetCheckoutRequest) returns (GetCheckoutResponse);
+
+  // AdminListPayments returns payments of every merchant for the dashboard. The
+  // caller must have checked that an admin is asking.
+  rpc AdminListPayments(AdminListPaymentsRequest) returns (AdminListPaymentsResponse);
+
+  // AdminGetPayment returns a payment of any merchant. The caller must have
+  // checked that an admin is asking.
+  rpc AdminGetPayment(AdminGetPaymentRequest) returns (AdminGetPaymentResponse);
 }
 
 message CreatePaymentRequest {
@@ -60,6 +68,30 @@ message GetCheckoutResponse {
   Payment payment = 1;
 }
 
+// A filter that is not set matches everything.
+message AdminListPaymentsRequest {
+  PaymentStatus status = 1;
+  // One attempt must match both.
+  common.v1.Method method = 2;
+  common.v1.Provider provider = 3;
+  // Gives the page after the payment with this ID.
+  string after_id = 4;
+}
+
+message AdminListPaymentsResponse {
+  // Newest first, 50 at most.
+  repeated Payment payments = 1;
+  bool more = 2;
+}
+
+message AdminGetPaymentRequest {
+  string payment_id = 1;
+}
+
+message AdminGetPaymentResponse {
+  Payment payment = 1;
+}
+
 message Payment {
   string id = 1;
   string order_reference = 2;
@@ -93,6 +125,10 @@ message Attempt {
   common.v1.Instruction instruction = 7;
   google.protobuf.Timestamp created_at = 8;
   google.protobuf.Timestamp expires_at = 9;
+  // Empty until a provider tells it.
+  string provider_transaction_id = 10;
+  // Set when the result of the create request got lost, also after it is found.
+  google.protobuf.Timestamp unknown_at = 11;
 }
 
 enum AttemptStatus {
