@@ -139,6 +139,59 @@ func (TransactionStatus) EnumDescriptor() ([]byte, []int) {
 	return file_provider_v1_provider_proto_rawDescGZIP(), []int{1}
 }
 
+type RefundStatus int32
+
+const (
+	// The provider sent a status that we do not know. It changes nothing.
+	RefundStatus_REFUND_STATUS_UNSPECIFIED RefundStatus = 0
+	RefundStatus_REFUND_STATUS_PENDING     RefundStatus = 1
+	RefundStatus_REFUND_STATUS_SUCCEEDED   RefundStatus = 2
+	RefundStatus_REFUND_STATUS_FAILED      RefundStatus = 3
+)
+
+// Enum value maps for RefundStatus.
+var (
+	RefundStatus_name = map[int32]string{
+		0: "REFUND_STATUS_UNSPECIFIED",
+		1: "REFUND_STATUS_PENDING",
+		2: "REFUND_STATUS_SUCCEEDED",
+		3: "REFUND_STATUS_FAILED",
+	}
+	RefundStatus_value = map[string]int32{
+		"REFUND_STATUS_UNSPECIFIED": 0,
+		"REFUND_STATUS_PENDING":     1,
+		"REFUND_STATUS_SUCCEEDED":   2,
+		"REFUND_STATUS_FAILED":      3,
+	}
+)
+
+func (x RefundStatus) Enum() *RefundStatus {
+	p := new(RefundStatus)
+	*p = x
+	return p
+}
+
+func (x RefundStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RefundStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_provider_v1_provider_proto_enumTypes[2].Descriptor()
+}
+
+func (RefundStatus) Type() protoreflect.EnumType {
+	return &file_provider_v1_provider_proto_enumTypes[2]
+}
+
+func (x RefundStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RefundStatus.Descriptor instead.
+func (RefundStatus) EnumDescriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{2}
+}
+
 type SelectProviderRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Method v1.Method              `protobuf:"varint,1,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
@@ -585,6 +638,347 @@ func (x *FindTransactionsResponse) GetTransactions() []*Transaction {
 	return nil
 }
 
+type FindRefundsRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Provider v1.Provider            `protobuf:"varint,1,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
+	Method   v1.Method              `protobuf:"varint,2,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
+	// Of the attempt.
+	ReferenceId           string `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	ProviderTransactionId string `protobuf:"bytes,4,opt,name=provider_transaction_id,json=providerTransactionId,proto3" json:"provider_transaction_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *FindRefundsRequest) Reset() {
+	*x = FindRefundsRequest{}
+	mi := &file_provider_v1_provider_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindRefundsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindRefundsRequest) ProtoMessage() {}
+
+func (x *FindRefundsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FindRefundsRequest.ProtoReflect.Descriptor instead.
+func (*FindRefundsRequest) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *FindRefundsRequest) GetProvider() v1.Provider {
+	if x != nil {
+		return x.Provider
+	}
+	return v1.Provider(0)
+}
+
+func (x *FindRefundsRequest) GetMethod() v1.Method {
+	if x != nil {
+		return x.Method
+	}
+	return v1.Method(0)
+}
+
+func (x *FindRefundsRequest) GetReferenceId() string {
+	if x != nil {
+		return x.ReferenceId
+	}
+	return ""
+}
+
+func (x *FindRefundsRequest) GetProviderTransactionId() string {
+	if x != nil {
+		return x.ProviderTransactionId
+	}
+	return ""
+}
+
+type FindRefundsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What CreateRefund needs. Empty while the provider has not told it yet.
+	ProviderPaymentId string    `protobuf:"bytes,1,opt,name=provider_payment_id,json=providerPaymentId,proto3" json:"provider_payment_id,omitempty"`
+	Refunds           []*Refund `protobuf:"bytes,2,rep,name=refunds,proto3" json:"refunds,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *FindRefundsResponse) Reset() {
+	*x = FindRefundsResponse{}
+	mi := &file_provider_v1_provider_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindRefundsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindRefundsResponse) ProtoMessage() {}
+
+func (x *FindRefundsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FindRefundsResponse.ProtoReflect.Descriptor instead.
+func (*FindRefundsResponse) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *FindRefundsResponse) GetProviderPaymentId() string {
+	if x != nil {
+		return x.ProviderPaymentId
+	}
+	return ""
+}
+
+func (x *FindRefundsResponse) GetRefunds() []*Refund {
+	if x != nil {
+		return x.Refunds
+	}
+	return nil
+}
+
+type CreateRefundRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Provider v1.Provider            `protobuf:"varint,1,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
+	Method   v1.Method              `protobuf:"varint,2,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
+	// From FindRefunds.
+	ProviderPaymentId string `protobuf:"bytes,3,opt,name=provider_payment_id,json=providerPaymentId,proto3" json:"provider_payment_id,omitempty"`
+	// Our unique ID for this refund.
+	ReferenceId string `protobuf:"bytes,4,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	// Stored with the refund. DOKU gets it as X-EXTERNAL-ID.
+	ProviderKey   string `protobuf:"bytes,5,opt,name=provider_key,json=providerKey,proto3" json:"provider_key,omitempty"`
+	AmountIdr     int64  `protobuf:"varint,6,opt,name=amount_idr,json=amountIdr,proto3" json:"amount_idr,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRefundRequest) Reset() {
+	*x = CreateRefundRequest{}
+	mi := &file_provider_v1_provider_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRefundRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRefundRequest) ProtoMessage() {}
+
+func (x *CreateRefundRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRefundRequest.ProtoReflect.Descriptor instead.
+func (*CreateRefundRequest) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CreateRefundRequest) GetProvider() v1.Provider {
+	if x != nil {
+		return x.Provider
+	}
+	return v1.Provider(0)
+}
+
+func (x *CreateRefundRequest) GetMethod() v1.Method {
+	if x != nil {
+		return x.Method
+	}
+	return v1.Method(0)
+}
+
+func (x *CreateRefundRequest) GetProviderPaymentId() string {
+	if x != nil {
+		return x.ProviderPaymentId
+	}
+	return ""
+}
+
+func (x *CreateRefundRequest) GetReferenceId() string {
+	if x != nil {
+		return x.ReferenceId
+	}
+	return ""
+}
+
+func (x *CreateRefundRequest) GetProviderKey() string {
+	if x != nil {
+		return x.ProviderKey
+	}
+	return ""
+}
+
+func (x *CreateRefundRequest) GetAmountIdr() int64 {
+	if x != nil {
+		return x.AmountIdr
+	}
+	return 0
+}
+
+type CreateRefundResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// OUTCOME_AMBIGUOUS also stands for a refusal that proves nothing, such as the
+	// INELIGIBLE_TRANSACTION of Xendit.
+	Outcome Outcome `protobuf:"varint,1,opt,name=outcome,proto3,enum=provider.v1.Outcome" json:"outcome,omitempty"`
+	// Set for OUTCOME_CONFIRMED only.
+	Refund *Refund `protobuf:"bytes,2,opt,name=refund,proto3" json:"refund,omitempty"`
+	// The code of the provider, for the admin and the logs.
+	ProviderCode  string `protobuf:"bytes,3,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRefundResponse) Reset() {
+	*x = CreateRefundResponse{}
+	mi := &file_provider_v1_provider_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRefundResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRefundResponse) ProtoMessage() {}
+
+func (x *CreateRefundResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRefundResponse.ProtoReflect.Descriptor instead.
+func (*CreateRefundResponse) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CreateRefundResponse) GetOutcome() Outcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return Outcome_OUTCOME_UNSPECIFIED
+}
+
+func (x *CreateRefundResponse) GetRefund() *Refund {
+	if x != nil {
+		return x.Refund
+	}
+	return nil
+}
+
+func (x *CreateRefundResponse) GetProviderCode() string {
+	if x != nil {
+		return x.ProviderCode
+	}
+	return ""
+}
+
+type Refund struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ProviderRefundId string                 `protobuf:"bytes,1,opt,name=provider_refund_id,json=providerRefundId,proto3" json:"provider_refund_id,omitempty"`
+	ReferenceId      string                 `protobuf:"bytes,2,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	AmountIdr        int64                  `protobuf:"varint,3,opt,name=amount_idr,json=amountIdr,proto3" json:"amount_idr,omitempty"`
+	Status           RefundStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=provider.v1.RefundStatus" json:"status,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Refund) Reset() {
+	*x = Refund{}
+	mi := &file_provider_v1_provider_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Refund) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Refund) ProtoMessage() {}
+
+func (x *Refund) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Refund.ProtoReflect.Descriptor instead.
+func (*Refund) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *Refund) GetProviderRefundId() string {
+	if x != nil {
+		return x.ProviderRefundId
+	}
+	return ""
+}
+
+func (x *Refund) GetReferenceId() string {
+	if x != nil {
+		return x.ReferenceId
+	}
+	return ""
+}
+
+func (x *Refund) GetAmountIdr() int64 {
+	if x != nil {
+		return x.AmountIdr
+	}
+	return 0
+}
+
+func (x *Refund) GetStatus() RefundStatus {
+	if x != nil {
+		return x.Status
+	}
+	return RefundStatus_REFUND_STATUS_UNSPECIFIED
+}
+
 var File_provider_v1_provider_proto protoreflect.FileDescriptor
 
 const file_provider_v1_provider_proto_rawDesc = "" +
@@ -624,7 +1018,33 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12!\n" +
 	"\freference_id\x18\x03 \x01(\tR\vreferenceId\"X\n" +
 	"\x18FindTransactionsResponse\x12<\n" +
-	"\ftransactions\x18\x01 \x03(\v2\x18.provider.v1.TransactionR\ftransactions*|\n" +
+	"\ftransactions\x18\x01 \x03(\v2\x18.provider.v1.TransactionR\ftransactions\"\xcb\x01\n" +
+	"\x12FindRefundsRequest\x12/\n" +
+	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
+	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12!\n" +
+	"\freference_id\x18\x03 \x01(\tR\vreferenceId\x126\n" +
+	"\x17provider_transaction_id\x18\x04 \x01(\tR\x15providerTransactionId\"t\n" +
+	"\x13FindRefundsResponse\x12.\n" +
+	"\x13provider_payment_id\x18\x01 \x01(\tR\x11providerPaymentId\x12-\n" +
+	"\arefunds\x18\x02 \x03(\v2\x13.provider.v1.RefundR\arefunds\"\x86\x02\n" +
+	"\x13CreateRefundRequest\x12/\n" +
+	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
+	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12.\n" +
+	"\x13provider_payment_id\x18\x03 \x01(\tR\x11providerPaymentId\x12!\n" +
+	"\freference_id\x18\x04 \x01(\tR\vreferenceId\x12!\n" +
+	"\fprovider_key\x18\x05 \x01(\tR\vproviderKey\x12\x1d\n" +
+	"\n" +
+	"amount_idr\x18\x06 \x01(\x03R\tamountIdr\"\x98\x01\n" +
+	"\x14CreateRefundResponse\x12.\n" +
+	"\aoutcome\x18\x01 \x01(\x0e2\x14.provider.v1.OutcomeR\aoutcome\x12+\n" +
+	"\x06refund\x18\x02 \x01(\v2\x13.provider.v1.RefundR\x06refund\x12#\n" +
+	"\rprovider_code\x18\x03 \x01(\tR\fproviderCode\"\xab\x01\n" +
+	"\x06Refund\x12,\n" +
+	"\x12provider_refund_id\x18\x01 \x01(\tR\x10providerRefundId\x12!\n" +
+	"\freference_id\x18\x02 \x01(\tR\vreferenceId\x12\x1d\n" +
+	"\n" +
+	"amount_idr\x18\x03 \x01(\x03R\tamountIdr\x121\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x19.provider.v1.RefundStatusR\x06status*|\n" +
 	"\aOutcome\x12\x17\n" +
 	"\x13OUTCOME_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11OUTCOME_CONFIRMED\x10\x01\x12\x14\n" +
@@ -636,11 +1056,18 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\x1aTRANSACTION_STATUS_PENDING\x10\x01\x12\x1b\n" +
 	"\x17TRANSACTION_STATUS_PAID\x10\x02\x12\x1d\n" +
 	"\x19TRANSACTION_STATUS_FAILED\x10\x03\x12\x1e\n" +
-	"\x1aTRANSACTION_STATUS_EXPIRED\x10\x042\xb1\x02\n" +
+	"\x1aTRANSACTION_STATUS_EXPIRED\x10\x04*\x7f\n" +
+	"\fRefundStatus\x12\x1d\n" +
+	"\x19REFUND_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15REFUND_STATUS_PENDING\x10\x01\x12\x1b\n" +
+	"\x17REFUND_STATUS_SUCCEEDED\x10\x02\x12\x18\n" +
+	"\x14REFUND_STATUS_FAILED\x10\x032\xd8\x03\n" +
 	"\x0fProviderService\x12Y\n" +
 	"\x0eSelectProvider\x12\".provider.v1.SelectProviderRequest\x1a#.provider.v1.SelectProviderResponse\x12b\n" +
 	"\x11CreateTransaction\x12%.provider.v1.CreateTransactionRequest\x1a&.provider.v1.CreateTransactionResponse\x12_\n" +
-	"\x10FindTransactions\x12$.provider.v1.FindTransactionsRequest\x1a%.provider.v1.FindTransactionsResponseBAZ?github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1b\x06proto3"
+	"\x10FindTransactions\x12$.provider.v1.FindTransactionsRequest\x1a%.provider.v1.FindTransactionsResponse\x12P\n" +
+	"\vFindRefunds\x12\x1f.provider.v1.FindRefundsRequest\x1a .provider.v1.FindRefundsResponse\x12S\n" +
+	"\fCreateRefund\x12 .provider.v1.CreateRefundRequest\x1a!.provider.v1.CreateRefundResponseBAZ?github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1b\x06proto3"
 
 var (
 	file_provider_v1_provider_proto_rawDescOnce sync.Once
@@ -654,49 +1081,67 @@ func file_provider_v1_provider_proto_rawDescGZIP() []byte {
 	return file_provider_v1_provider_proto_rawDescData
 }
 
-var file_provider_v1_provider_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_provider_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_provider_v1_provider_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_provider_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_provider_v1_provider_proto_goTypes = []any{
 	(Outcome)(0),                      // 0: provider.v1.Outcome
 	(TransactionStatus)(0),            // 1: provider.v1.TransactionStatus
-	(*SelectProviderRequest)(nil),     // 2: provider.v1.SelectProviderRequest
-	(*SelectProviderResponse)(nil),    // 3: provider.v1.SelectProviderResponse
-	(*CreateTransactionRequest)(nil),  // 4: provider.v1.CreateTransactionRequest
-	(*CreateTransactionResponse)(nil), // 5: provider.v1.CreateTransactionResponse
-	(*Transaction)(nil),               // 6: provider.v1.Transaction
-	(*FindTransactionsRequest)(nil),   // 7: provider.v1.FindTransactionsRequest
-	(*FindTransactionsResponse)(nil),  // 8: provider.v1.FindTransactionsResponse
-	(v1.Method)(0),                    // 9: common.v1.Method
-	(v1.Provider)(0),                  // 10: common.v1.Provider
-	(*timestamppb.Timestamp)(nil),     // 11: google.protobuf.Timestamp
-	(*v1.Instruction)(nil),            // 12: common.v1.Instruction
+	(RefundStatus)(0),                 // 2: provider.v1.RefundStatus
+	(*SelectProviderRequest)(nil),     // 3: provider.v1.SelectProviderRequest
+	(*SelectProviderResponse)(nil),    // 4: provider.v1.SelectProviderResponse
+	(*CreateTransactionRequest)(nil),  // 5: provider.v1.CreateTransactionRequest
+	(*CreateTransactionResponse)(nil), // 6: provider.v1.CreateTransactionResponse
+	(*Transaction)(nil),               // 7: provider.v1.Transaction
+	(*FindTransactionsRequest)(nil),   // 8: provider.v1.FindTransactionsRequest
+	(*FindTransactionsResponse)(nil),  // 9: provider.v1.FindTransactionsResponse
+	(*FindRefundsRequest)(nil),        // 10: provider.v1.FindRefundsRequest
+	(*FindRefundsResponse)(nil),       // 11: provider.v1.FindRefundsResponse
+	(*CreateRefundRequest)(nil),       // 12: provider.v1.CreateRefundRequest
+	(*CreateRefundResponse)(nil),      // 13: provider.v1.CreateRefundResponse
+	(*Refund)(nil),                    // 14: provider.v1.Refund
+	(v1.Method)(0),                    // 15: common.v1.Method
+	(v1.Provider)(0),                  // 16: common.v1.Provider
+	(*timestamppb.Timestamp)(nil),     // 17: google.protobuf.Timestamp
+	(*v1.Instruction)(nil),            // 18: common.v1.Instruction
 }
 var file_provider_v1_provider_proto_depIdxs = []int32{
-	9,  // 0: provider.v1.SelectProviderRequest.method:type_name -> common.v1.Method
-	10, // 1: provider.v1.SelectProviderRequest.exclude:type_name -> common.v1.Provider
-	10, // 2: provider.v1.SelectProviderResponse.provider:type_name -> common.v1.Provider
-	10, // 3: provider.v1.CreateTransactionRequest.provider:type_name -> common.v1.Provider
-	9,  // 4: provider.v1.CreateTransactionRequest.method:type_name -> common.v1.Method
-	11, // 5: provider.v1.CreateTransactionRequest.expires_at:type_name -> google.protobuf.Timestamp
+	15, // 0: provider.v1.SelectProviderRequest.method:type_name -> common.v1.Method
+	16, // 1: provider.v1.SelectProviderRequest.exclude:type_name -> common.v1.Provider
+	16, // 2: provider.v1.SelectProviderResponse.provider:type_name -> common.v1.Provider
+	16, // 3: provider.v1.CreateTransactionRequest.provider:type_name -> common.v1.Provider
+	15, // 4: provider.v1.CreateTransactionRequest.method:type_name -> common.v1.Method
+	17, // 5: provider.v1.CreateTransactionRequest.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 6: provider.v1.CreateTransactionResponse.outcome:type_name -> provider.v1.Outcome
-	6,  // 7: provider.v1.CreateTransactionResponse.transaction:type_name -> provider.v1.Transaction
+	7,  // 7: provider.v1.CreateTransactionResponse.transaction:type_name -> provider.v1.Transaction
 	1,  // 8: provider.v1.Transaction.status:type_name -> provider.v1.TransactionStatus
-	12, // 9: provider.v1.Transaction.instruction:type_name -> common.v1.Instruction
-	11, // 10: provider.v1.Transaction.expires_at:type_name -> google.protobuf.Timestamp
-	10, // 11: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
-	9,  // 12: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
-	6,  // 13: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
-	2,  // 14: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
-	4,  // 15: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
-	7,  // 16: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
-	3,  // 17: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
-	5,  // 18: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
-	8,  // 19: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
-	17, // [17:20] is the sub-list for method output_type
-	14, // [14:17] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	18, // 9: provider.v1.Transaction.instruction:type_name -> common.v1.Instruction
+	17, // 10: provider.v1.Transaction.expires_at:type_name -> google.protobuf.Timestamp
+	16, // 11: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
+	15, // 12: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
+	7,  // 13: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
+	16, // 14: provider.v1.FindRefundsRequest.provider:type_name -> common.v1.Provider
+	15, // 15: provider.v1.FindRefundsRequest.method:type_name -> common.v1.Method
+	14, // 16: provider.v1.FindRefundsResponse.refunds:type_name -> provider.v1.Refund
+	16, // 17: provider.v1.CreateRefundRequest.provider:type_name -> common.v1.Provider
+	15, // 18: provider.v1.CreateRefundRequest.method:type_name -> common.v1.Method
+	0,  // 19: provider.v1.CreateRefundResponse.outcome:type_name -> provider.v1.Outcome
+	14, // 20: provider.v1.CreateRefundResponse.refund:type_name -> provider.v1.Refund
+	2,  // 21: provider.v1.Refund.status:type_name -> provider.v1.RefundStatus
+	3,  // 22: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
+	5,  // 23: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
+	8,  // 24: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
+	10, // 25: provider.v1.ProviderService.FindRefunds:input_type -> provider.v1.FindRefundsRequest
+	12, // 26: provider.v1.ProviderService.CreateRefund:input_type -> provider.v1.CreateRefundRequest
+	4,  // 27: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
+	6,  // 28: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
+	9,  // 29: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
+	11, // 30: provider.v1.ProviderService.FindRefunds:output_type -> provider.v1.FindRefundsResponse
+	13, // 31: provider.v1.ProviderService.CreateRefund:output_type -> provider.v1.CreateRefundResponse
+	27, // [27:32] is the sub-list for method output_type
+	22, // [22:27] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_provider_v1_provider_proto_init() }
@@ -709,8 +1154,8 @@ func file_provider_v1_provider_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_provider_v1_provider_proto_rawDesc), len(file_provider_v1_provider_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   7,
+			NumEnums:      3,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

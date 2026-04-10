@@ -24,6 +24,16 @@ service ProviderService {
   // means that the provider answered and knows nothing. A failed lookup is a
   // gRPC error, never an empty list.
   rpc FindTransactions(FindTransactionsRequest) returns (FindTransactionsResponse);
+
+  // FindRefunds reads the refunds of a paid transaction. FAILED_PRECONDITION
+  // means that the method has no refunds at this provider. Any other error means
+  // that the list could not be read.
+  rpc FindRefunds(FindRefundsRequest) returns (FindRefundsResponse);
+
+  // CreateRefund sends one request to the provider and never repeats it, because
+  // Xendit returns the money again for the same reference. A gRPC error counts as
+  // OUTCOME_AMBIGUOUS. Clients must not retry this call.
+  rpc CreateRefund(CreateRefundRequest) returns (CreateRefundResponse);
 }
 
 message SelectProviderRequest {
@@ -100,4 +110,55 @@ message FindTransactionsRequest {
 message FindTransactionsResponse {
   // One reference can have several transactions, and each may be paid.
   repeated Transaction transactions = 1;
+}
+
+message FindRefundsRequest {
+  common.v1.Provider provider = 1;
+  common.v1.Method method = 2;
+  // Of the attempt.
+  string reference_id = 3;
+  string provider_transaction_id = 4;
+}
+
+message FindRefundsResponse {
+  // What CreateRefund needs. Empty while the provider has not told it yet.
+  string provider_payment_id = 1;
+  repeated Refund refunds = 2;
+}
+
+message CreateRefundRequest {
+  common.v1.Provider provider = 1;
+  common.v1.Method method = 2;
+  // From FindRefunds.
+  string provider_payment_id = 3;
+  // Our unique ID for this refund.
+  string reference_id = 4;
+  // Stored with the refund. DOKU gets it as X-EXTERNAL-ID.
+  string provider_key = 5;
+  int64 amount_idr = 6;
+}
+
+message CreateRefundResponse {
+  // OUTCOME_AMBIGUOUS also stands for a refusal that proves nothing, such as the
+  // INELIGIBLE_TRANSACTION of Xendit.
+  Outcome outcome = 1;
+  // Set for OUTCOME_CONFIRMED only.
+  Refund refund = 2;
+  // The code of the provider, for the admin and the logs.
+  string provider_code = 3;
+}
+
+message Refund {
+  string provider_refund_id = 1;
+  string reference_id = 2;
+  int64 amount_idr = 3;
+  RefundStatus status = 4;
+}
+
+enum RefundStatus {
+  // The provider sent a status that we do not know. It changes nothing.
+  REFUND_STATUS_UNSPECIFIED = 0;
+  REFUND_STATUS_PENDING = 1;
+  REFUND_STATUS_SUCCEEDED = 2;
+  REFUND_STATUS_FAILED = 3;
 }

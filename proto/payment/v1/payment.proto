@@ -15,7 +15,12 @@ service PaymentService {
   // with an attempt in ATTEMPT_STATUS_UNKNOWN.
   rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
 
-  // GetPayment returns the payment with every attempt, oldest first.
+  // CreateRefund stores the refund of a paid attempt before the provider is
+  // called. An unknown provider result is not an error: the refund comes back
+  // with REFUND_STATUS_UNKNOWN.
+  rpc CreateRefund(CreateRefundRequest) returns (CreateRefundResponse);
+
+  // GetPayment returns the payment with every attempt and refund, oldest first.
   rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
 
   // GetCheckout returns the payment of a payment page. Its token is the only
@@ -46,6 +51,24 @@ message CreatePaymentRequest {
 
 message CreatePaymentResponse {
   Payment payment = 1;
+  // True when this is the stored answer to an earlier request.
+  bool replayed = 2;
+}
+
+message CreateRefundRequest {
+  string merchant_id = 1;
+  // The key that the merchant sent. It is never passed on to a provider.
+  string idempotency_key = 2;
+  // SHA-256 of the HTTP method, path and body.
+  bytes request_hash = 3;
+  string payment_id = 4;
+  // May be empty if only one attempt of the payment is paid.
+  string attempt_id = 5;
+  int64 amount_idr = 6;
+}
+
+message CreateRefundResponse {
+  Refund refund = 1;
   // True when this is the stored answer to an earlier request.
   bool replayed = 2;
 }
@@ -104,6 +127,7 @@ message Payment {
   // Set while an OVO attempt blocks new attempts.
   google.protobuf.Timestamp locked_until = 8;
   repeated Attempt attempts = 9;
+  repeated Refund refunds = 10;
 }
 
 enum PaymentStatus {
@@ -149,6 +173,26 @@ enum NotCreatedReason {
   NOT_CREATED_REASON_NOT_FOUND = 3;
 }
 
+message Refund {
+  string id = 1;
+  string attempt_id = 2;
+  int64 amount_idr = 3;
+  RefundStatus status = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+// Only one refund of an attempt can be in one of the first four statuses.
+enum RefundStatus {
+  REFUND_STATUS_UNSPECIFIED = 0;
+  REFUND_STATUS_SENDING = 1;
+  REFUND_STATUS_UNKNOWN = 2;
+  REFUND_STATUS_PENDING = 3;
+  // An admin must decide, because the provider does not know the refund.
+  REFUND_STATUS_NEEDS_REVIEW = 4;
+  REFUND_STATUS_SUCCEEDED = 5;
+  REFUND_STATUS_FAILED = 6;
+}
+
 enum ErrorReason {
   ERROR_REASON_UNSPECIFIED = 0;
   // ALREADY_EXISTS, HTTP 409. The metadata has the payment_id.
@@ -159,4 +203,16 @@ enum ErrorReason {
   ERROR_REASON_IDEMPOTENCY_KEY_REUSED = 3;
   // UNAVAILABLE, HTTP 503. The answer is not stored for the key.
   ERROR_REASON_PROVIDERS_UNAVAILABLE = 4;
+  // FAILED_PRECONDITION, HTTP 422. The attempt is not paid, or its method has no
+  // refunds.
+  ERROR_REASON_NOT_REFUNDABLE = 5;
+  // FAILED_PRECONDITION, HTTP 422. Several attempts are paid.
+  ERROR_REASON_ATTEMPT_ID_REQUIRED = 6;
+  // FAILED_PRECONDITION, HTTP 422. The metadata has the refundable_idr.
+  ERROR_REASON_REFUND_TOO_LARGE = 7;
+  // ABORTED, HTTP 409 with Retry-After. Another refund of the attempt runs.
+  ERROR_REASON_REFUND_IN_PROGRESS = 8;
+  // ABORTED, HTTP 409 with Retry-After. The provider is not ready to refund a
+  // payment that was just made.
+  ERROR_REASON_REFUND_NOT_READY = 9;
 }
