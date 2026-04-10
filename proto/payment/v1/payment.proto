@@ -34,6 +34,10 @@ service PaymentService {
   // AdminGetPayment returns a payment of any merchant. The caller must have
   // checked that an admin is asking.
   rpc AdminGetPayment(AdminGetPaymentRequest) returns (AdminGetPaymentResponse);
+
+  // AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
+  // money. The caller must have checked that this admin is asking.
+  rpc AdminDecideRefund(AdminDecideRefundRequest) returns (AdminDecideRefundResponse);
 }
 
 message CreatePaymentRequest {
@@ -115,6 +119,20 @@ message AdminGetPaymentResponse {
   Payment payment = 1;
 }
 
+message AdminDecideRefundRequest {
+  string payment_id = 1;
+  string refund_id = 2;
+  // REFUND_STATUS_SUCCEEDED or REFUND_STATUS_FAILED.
+  RefundStatus status = 3;
+  // Why. It must not be empty.
+  string note = 4;
+  string admin_id = 5;
+}
+
+message AdminDecideRefundResponse {
+  Payment payment = 1;
+}
+
 message Payment {
   string id = 1;
   string order_reference = 2;
@@ -179,6 +197,22 @@ message Refund {
   int64 amount_idr = 3;
   RefundStatus status = 4;
   google.protobuf.Timestamp created_at = 5;
+  // The rest is for admins. An admin needs reference_id to find the refund at the
+  // provider.
+  string reference_id = 6;
+  // Empty until the provider tells it.
+  string provider_refund_id = 7;
+  // The code of a refusal, or of an answer that was not clear.
+  string provider_code = 8;
+  // Set if an admin ended the refund.
+  RefundDecision decision = 9;
+}
+
+message RefundDecision {
+  string admin_id = 1;
+  RefundStatus status = 2;
+  string note = 3;
+  google.protobuf.Timestamp decided_at = 4;
 }
 
 // Only one refund of an attempt can be in one of the first four statuses.
@@ -215,4 +249,7 @@ enum ErrorReason {
   // ABORTED, HTTP 409 with Retry-After. The provider is not ready to refund a
   // payment that was just made.
   ERROR_REASON_REFUND_NOT_READY = 9;
+  // FAILED_PRECONDITION, HTTP 409. The refund does not wait for an admin, or not
+  // any more.
+  ERROR_REASON_REFUND_NOT_IN_REVIEW = 10;
 }

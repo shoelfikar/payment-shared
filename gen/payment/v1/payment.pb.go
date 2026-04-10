@@ -279,21 +279,25 @@ const (
 	// ABORTED, HTTP 409 with Retry-After. The provider is not ready to refund a
 	// payment that was just made.
 	ErrorReason_ERROR_REASON_REFUND_NOT_READY ErrorReason = 9
+	// FAILED_PRECONDITION, HTTP 409. The refund does not wait for an admin, or not
+	// any more.
+	ErrorReason_ERROR_REASON_REFUND_NOT_IN_REVIEW ErrorReason = 10
 )
 
 // Enum value maps for ErrorReason.
 var (
 	ErrorReason_name = map[int32]string{
-		0: "ERROR_REASON_UNSPECIFIED",
-		1: "ERROR_REASON_ORDER_REFERENCE_USED",
-		2: "ERROR_REASON_REQUEST_IN_PROGRESS",
-		3: "ERROR_REASON_IDEMPOTENCY_KEY_REUSED",
-		4: "ERROR_REASON_PROVIDERS_UNAVAILABLE",
-		5: "ERROR_REASON_NOT_REFUNDABLE",
-		6: "ERROR_REASON_ATTEMPT_ID_REQUIRED",
-		7: "ERROR_REASON_REFUND_TOO_LARGE",
-		8: "ERROR_REASON_REFUND_IN_PROGRESS",
-		9: "ERROR_REASON_REFUND_NOT_READY",
+		0:  "ERROR_REASON_UNSPECIFIED",
+		1:  "ERROR_REASON_ORDER_REFERENCE_USED",
+		2:  "ERROR_REASON_REQUEST_IN_PROGRESS",
+		3:  "ERROR_REASON_IDEMPOTENCY_KEY_REUSED",
+		4:  "ERROR_REASON_PROVIDERS_UNAVAILABLE",
+		5:  "ERROR_REASON_NOT_REFUNDABLE",
+		6:  "ERROR_REASON_ATTEMPT_ID_REQUIRED",
+		7:  "ERROR_REASON_REFUND_TOO_LARGE",
+		8:  "ERROR_REASON_REFUND_IN_PROGRESS",
+		9:  "ERROR_REASON_REFUND_NOT_READY",
+		10: "ERROR_REASON_REFUND_NOT_IN_REVIEW",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":            0,
@@ -306,6 +310,7 @@ var (
 		"ERROR_REASON_REFUND_TOO_LARGE":       7,
 		"ERROR_REASON_REFUND_IN_PROGRESS":     8,
 		"ERROR_REASON_REFUND_NOT_READY":       9,
+		"ERROR_REASON_REFUND_NOT_IN_REVIEW":   10,
 	}
 )
 
@@ -1021,6 +1026,128 @@ func (x *AdminGetPaymentResponse) GetPayment() *Payment {
 	return nil
 }
 
+type AdminDecideRefundRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	PaymentId string                 `protobuf:"bytes,1,opt,name=payment_id,json=paymentId,proto3" json:"payment_id,omitempty"`
+	RefundId  string                 `protobuf:"bytes,2,opt,name=refund_id,json=refundId,proto3" json:"refund_id,omitempty"`
+	// REFUND_STATUS_SUCCEEDED or REFUND_STATUS_FAILED.
+	Status RefundStatus `protobuf:"varint,3,opt,name=status,proto3,enum=payment.v1.RefundStatus" json:"status,omitempty"`
+	// Why. It must not be empty.
+	Note          string `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	AdminId       string `protobuf:"bytes,5,opt,name=admin_id,json=adminId,proto3" json:"admin_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminDecideRefundRequest) Reset() {
+	*x = AdminDecideRefundRequest{}
+	mi := &file_payment_v1_payment_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDecideRefundRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDecideRefundRequest) ProtoMessage() {}
+
+func (x *AdminDecideRefundRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDecideRefundRequest.ProtoReflect.Descriptor instead.
+func (*AdminDecideRefundRequest) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AdminDecideRefundRequest) GetPaymentId() string {
+	if x != nil {
+		return x.PaymentId
+	}
+	return ""
+}
+
+func (x *AdminDecideRefundRequest) GetRefundId() string {
+	if x != nil {
+		return x.RefundId
+	}
+	return ""
+}
+
+func (x *AdminDecideRefundRequest) GetStatus() RefundStatus {
+	if x != nil {
+		return x.Status
+	}
+	return RefundStatus_REFUND_STATUS_UNSPECIFIED
+}
+
+func (x *AdminDecideRefundRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *AdminDecideRefundRequest) GetAdminId() string {
+	if x != nil {
+		return x.AdminId
+	}
+	return ""
+}
+
+type AdminDecideRefundResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Payment       *Payment               `protobuf:"bytes,1,opt,name=payment,proto3" json:"payment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AdminDecideRefundResponse) Reset() {
+	*x = AdminDecideRefundResponse{}
+	mi := &file_payment_v1_payment_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AdminDecideRefundResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AdminDecideRefundResponse) ProtoMessage() {}
+
+func (x *AdminDecideRefundResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AdminDecideRefundResponse.ProtoReflect.Descriptor instead.
+func (*AdminDecideRefundResponse) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *AdminDecideRefundResponse) GetPayment() *Payment {
+	if x != nil {
+		return x.Payment
+	}
+	return nil
+}
+
 type Payment struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1041,7 +1168,7 @@ type Payment struct {
 
 func (x *Payment) Reset() {
 	*x = Payment{}
-	mi := &file_payment_v1_payment_proto_msgTypes[12]
+	mi := &file_payment_v1_payment_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1053,7 +1180,7 @@ func (x *Payment) String() string {
 func (*Payment) ProtoMessage() {}
 
 func (x *Payment) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[12]
+	mi := &file_payment_v1_payment_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1066,7 +1193,7 @@ func (x *Payment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Payment.ProtoReflect.Descriptor instead.
 func (*Payment) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{12}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Payment) GetId() string {
@@ -1161,7 +1288,7 @@ type Attempt struct {
 
 func (x *Attempt) Reset() {
 	*x = Attempt{}
-	mi := &file_payment_v1_payment_proto_msgTypes[13]
+	mi := &file_payment_v1_payment_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1173,7 +1300,7 @@ func (x *Attempt) String() string {
 func (*Attempt) ProtoMessage() {}
 
 func (x *Attempt) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[13]
+	mi := &file_payment_v1_payment_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1186,7 +1313,7 @@ func (x *Attempt) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Attempt.ProtoReflect.Descriptor instead.
 func (*Attempt) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{13}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Attempt) GetId() string {
@@ -1267,19 +1394,28 @@ func (x *Attempt) GetUnknownAt() *timestamppb.Timestamp {
 }
 
 type Refund struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	AttemptId     string                 `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
-	AmountIdr     int64                  `protobuf:"varint,3,opt,name=amount_idr,json=amountIdr,proto3" json:"amount_idr,omitempty"`
-	Status        RefundStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=payment.v1.RefundStatus" json:"status,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	AttemptId string                 `protobuf:"bytes,2,opt,name=attempt_id,json=attemptId,proto3" json:"attempt_id,omitempty"`
+	AmountIdr int64                  `protobuf:"varint,3,opt,name=amount_idr,json=amountIdr,proto3" json:"amount_idr,omitempty"`
+	Status    RefundStatus           `protobuf:"varint,4,opt,name=status,proto3,enum=payment.v1.RefundStatus" json:"status,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// The rest is for admins. An admin needs reference_id to find the refund at the
+	// provider.
+	ReferenceId string `protobuf:"bytes,6,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	// Empty until the provider tells it.
+	ProviderRefundId string `protobuf:"bytes,7,opt,name=provider_refund_id,json=providerRefundId,proto3" json:"provider_refund_id,omitempty"`
+	// The code of a refusal, or of an answer that was not clear.
+	ProviderCode string `protobuf:"bytes,8,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`
+	// Set if an admin ended the refund.
+	Decision      *RefundDecision `protobuf:"bytes,9,opt,name=decision,proto3" json:"decision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Refund) Reset() {
 	*x = Refund{}
-	mi := &file_payment_v1_payment_proto_msgTypes[14]
+	mi := &file_payment_v1_payment_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1291,7 +1427,7 @@ func (x *Refund) String() string {
 func (*Refund) ProtoMessage() {}
 
 func (x *Refund) ProtoReflect() protoreflect.Message {
-	mi := &file_payment_v1_payment_proto_msgTypes[14]
+	mi := &file_payment_v1_payment_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1304,7 +1440,7 @@ func (x *Refund) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Refund.ProtoReflect.Descriptor instead.
 func (*Refund) Descriptor() ([]byte, []int) {
-	return file_payment_v1_payment_proto_rawDescGZIP(), []int{14}
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Refund) GetId() string {
@@ -1338,6 +1474,102 @@ func (x *Refund) GetStatus() RefundStatus {
 func (x *Refund) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Refund) GetReferenceId() string {
+	if x != nil {
+		return x.ReferenceId
+	}
+	return ""
+}
+
+func (x *Refund) GetProviderRefundId() string {
+	if x != nil {
+		return x.ProviderRefundId
+	}
+	return ""
+}
+
+func (x *Refund) GetProviderCode() string {
+	if x != nil {
+		return x.ProviderCode
+	}
+	return ""
+}
+
+func (x *Refund) GetDecision() *RefundDecision {
+	if x != nil {
+		return x.Decision
+	}
+	return nil
+}
+
+type RefundDecision struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AdminId       string                 `protobuf:"bytes,1,opt,name=admin_id,json=adminId,proto3" json:"admin_id,omitempty"`
+	Status        RefundStatus           `protobuf:"varint,2,opt,name=status,proto3,enum=payment.v1.RefundStatus" json:"status,omitempty"`
+	Note          string                 `protobuf:"bytes,3,opt,name=note,proto3" json:"note,omitempty"`
+	DecidedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=decided_at,json=decidedAt,proto3" json:"decided_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefundDecision) Reset() {
+	*x = RefundDecision{}
+	mi := &file_payment_v1_payment_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefundDecision) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefundDecision) ProtoMessage() {}
+
+func (x *RefundDecision) ProtoReflect() protoreflect.Message {
+	mi := &file_payment_v1_payment_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefundDecision.ProtoReflect.Descriptor instead.
+func (*RefundDecision) Descriptor() ([]byte, []int) {
+	return file_payment_v1_payment_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *RefundDecision) GetAdminId() string {
+	if x != nil {
+		return x.AdminId
+	}
+	return ""
+}
+
+func (x *RefundDecision) GetStatus() RefundStatus {
+	if x != nil {
+		return x.Status
+	}
+	return RefundStatus_REFUND_STATUS_UNSPECIFIED
+}
+
+func (x *RefundDecision) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *RefundDecision) GetDecidedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DecidedAt
 	}
 	return nil
 }
@@ -1398,6 +1630,15 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\n" +
 	"payment_id\x18\x01 \x01(\tR\tpaymentId\"H\n" +
 	"\x17AdminGetPaymentResponse\x12-\n" +
+	"\apayment\x18\x01 \x01(\v2\x13.payment.v1.PaymentR\apayment\"\xb7\x01\n" +
+	"\x18AdminDecideRefundRequest\x12\x1d\n" +
+	"\n" +
+	"payment_id\x18\x01 \x01(\tR\tpaymentId\x12\x1b\n" +
+	"\trefund_id\x18\x02 \x01(\tR\brefundId\x120\n" +
+	"\x06status\x18\x03 \x01(\x0e2\x18.payment.v1.RefundStatusR\x06status\x12\x12\n" +
+	"\x04note\x18\x04 \x01(\tR\x04note\x12\x19\n" +
+	"\badmin_id\x18\x05 \x01(\tR\aadminId\"J\n" +
+	"\x19AdminDecideRefundResponse\x12-\n" +
 	"\apayment\x18\x01 \x01(\v2\x13.payment.v1.PaymentR\apayment\"\xcf\x03\n" +
 	"\aPayment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
@@ -1429,7 +1670,7 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\x17provider_transaction_id\x18\n" +
 	" \x01(\tR\x15providerTransactionId\x129\n" +
 	"\n" +
-	"unknown_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tunknownAt\"\xc3\x01\n" +
+	"unknown_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tunknownAt\"\xf1\x02\n" +
 	"\x06Refund\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -1438,7 +1679,17 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"amount_idr\x18\x03 \x01(\x03R\tamountIdr\x120\n" +
 	"\x06status\x18\x04 \x01(\x0e2\x18.payment.v1.RefundStatusR\x06status\x129\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt*}\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12!\n" +
+	"\freference_id\x18\x06 \x01(\tR\vreferenceId\x12,\n" +
+	"\x12provider_refund_id\x18\a \x01(\tR\x10providerRefundId\x12#\n" +
+	"\rprovider_code\x18\b \x01(\tR\fproviderCode\x126\n" +
+	"\bdecision\x18\t \x01(\v2\x1a.payment.v1.RefundDecisionR\bdecision\"\xac\x01\n" +
+	"\x0eRefundDecision\x12\x19\n" +
+	"\badmin_id\x18\x01 \x01(\tR\aadminId\x120\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x18.payment.v1.RefundStatusR\x06status\x12\x12\n" +
+	"\x04note\x18\x03 \x01(\tR\x04note\x129\n" +
+	"\n" +
+	"decided_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tdecidedAt*}\n" +
 	"\rPaymentStatus\x12\x1e\n" +
 	"\x1aPAYMENT_STATUS_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PAYMENT_STATUS_OPEN\x10\x01\x12\x17\n" +
@@ -1465,7 +1716,7 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\x15REFUND_STATUS_PENDING\x10\x03\x12\x1e\n" +
 	"\x1aREFUND_STATUS_NEEDS_REVIEW\x10\x04\x12\x1b\n" +
 	"\x17REFUND_STATUS_SUCCEEDED\x10\x05\x12\x18\n" +
-	"\x14REFUND_STATUS_FAILED\x10\x06*\xfb\x02\n" +
+	"\x14REFUND_STATUS_FAILED\x10\x06*\xa2\x03\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12%\n" +
 	"!ERROR_REASON_ORDER_REFERENCE_USED\x10\x01\x12$\n" +
@@ -1476,7 +1727,9 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	" ERROR_REASON_ATTEMPT_ID_REQUIRED\x10\x06\x12!\n" +
 	"\x1dERROR_REASON_REFUND_TOO_LARGE\x10\a\x12#\n" +
 	"\x1fERROR_REASON_REFUND_IN_PROGRESS\x10\b\x12!\n" +
-	"\x1dERROR_REASON_REFUND_NOT_READY\x10\t2\x94\x04\n" +
+	"\x1dERROR_REASON_REFUND_NOT_READY\x10\t\x12%\n" +
+	"!ERROR_REASON_REFUND_NOT_IN_REVIEW\x10\n" +
+	"2\xf6\x04\n" +
 	"\x0ePaymentService\x12T\n" +
 	"\rCreatePayment\x12 .payment.v1.CreatePaymentRequest\x1a!.payment.v1.CreatePaymentResponse\x12Q\n" +
 	"\fCreateRefund\x12\x1f.payment.v1.CreateRefundRequest\x1a .payment.v1.CreateRefundResponse\x12K\n" +
@@ -1484,7 +1737,8 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"GetPayment\x12\x1d.payment.v1.GetPaymentRequest\x1a\x1e.payment.v1.GetPaymentResponse\x12N\n" +
 	"\vGetCheckout\x12\x1e.payment.v1.GetCheckoutRequest\x1a\x1f.payment.v1.GetCheckoutResponse\x12`\n" +
 	"\x11AdminListPayments\x12$.payment.v1.AdminListPaymentsRequest\x1a%.payment.v1.AdminListPaymentsResponse\x12Z\n" +
-	"\x0fAdminGetPayment\x12\".payment.v1.AdminGetPaymentRequest\x1a#.payment.v1.AdminGetPaymentResponseB?Z=github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1b\x06proto3"
+	"\x0fAdminGetPayment\x12\".payment.v1.AdminGetPaymentRequest\x1a#.payment.v1.AdminGetPaymentResponse\x12`\n" +
+	"\x11AdminDecideRefund\x12$.payment.v1.AdminDecideRefundRequest\x1a%.payment.v1.AdminDecideRefundResponseB?Z=github.com/shoelfikar/payment-shared/gen/payment/v1;paymentv1b\x06proto3"
 
 var (
 	file_payment_v1_payment_proto_rawDescOnce sync.Once
@@ -1499,7 +1753,7 @@ func file_payment_v1_payment_proto_rawDescGZIP() []byte {
 }
 
 var file_payment_v1_payment_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_payment_v1_payment_proto_goTypes = []any{
 	(PaymentStatus)(0),                // 0: payment.v1.PaymentStatus
 	(AttemptStatus)(0),                // 1: payment.v1.AttemptStatus
@@ -1518,58 +1772,68 @@ var file_payment_v1_payment_proto_goTypes = []any{
 	(*AdminListPaymentsResponse)(nil), // 14: payment.v1.AdminListPaymentsResponse
 	(*AdminGetPaymentRequest)(nil),    // 15: payment.v1.AdminGetPaymentRequest
 	(*AdminGetPaymentResponse)(nil),   // 16: payment.v1.AdminGetPaymentResponse
-	(*Payment)(nil),                   // 17: payment.v1.Payment
-	(*Attempt)(nil),                   // 18: payment.v1.Attempt
-	(*Refund)(nil),                    // 19: payment.v1.Refund
-	(v1.Method)(0),                    // 20: common.v1.Method
-	(v1.Provider)(0),                  // 21: common.v1.Provider
-	(*timestamppb.Timestamp)(nil),     // 22: google.protobuf.Timestamp
-	(*v1.Instruction)(nil),            // 23: common.v1.Instruction
+	(*AdminDecideRefundRequest)(nil),  // 17: payment.v1.AdminDecideRefundRequest
+	(*AdminDecideRefundResponse)(nil), // 18: payment.v1.AdminDecideRefundResponse
+	(*Payment)(nil),                   // 19: payment.v1.Payment
+	(*Attempt)(nil),                   // 20: payment.v1.Attempt
+	(*Refund)(nil),                    // 21: payment.v1.Refund
+	(*RefundDecision)(nil),            // 22: payment.v1.RefundDecision
+	(v1.Method)(0),                    // 23: common.v1.Method
+	(v1.Provider)(0),                  // 24: common.v1.Provider
+	(*timestamppb.Timestamp)(nil),     // 25: google.protobuf.Timestamp
+	(*v1.Instruction)(nil),            // 26: common.v1.Instruction
 }
 var file_payment_v1_payment_proto_depIdxs = []int32{
-	20, // 0: payment.v1.CreatePaymentRequest.method:type_name -> common.v1.Method
-	17, // 1: payment.v1.CreatePaymentResponse.payment:type_name -> payment.v1.Payment
-	19, // 2: payment.v1.CreateRefundResponse.refund:type_name -> payment.v1.Refund
-	17, // 3: payment.v1.GetPaymentResponse.payment:type_name -> payment.v1.Payment
-	17, // 4: payment.v1.GetCheckoutResponse.payment:type_name -> payment.v1.Payment
+	23, // 0: payment.v1.CreatePaymentRequest.method:type_name -> common.v1.Method
+	19, // 1: payment.v1.CreatePaymentResponse.payment:type_name -> payment.v1.Payment
+	21, // 2: payment.v1.CreateRefundResponse.refund:type_name -> payment.v1.Refund
+	19, // 3: payment.v1.GetPaymentResponse.payment:type_name -> payment.v1.Payment
+	19, // 4: payment.v1.GetCheckoutResponse.payment:type_name -> payment.v1.Payment
 	0,  // 5: payment.v1.AdminListPaymentsRequest.status:type_name -> payment.v1.PaymentStatus
-	20, // 6: payment.v1.AdminListPaymentsRequest.method:type_name -> common.v1.Method
-	21, // 7: payment.v1.AdminListPaymentsRequest.provider:type_name -> common.v1.Provider
-	17, // 8: payment.v1.AdminListPaymentsResponse.payments:type_name -> payment.v1.Payment
-	17, // 9: payment.v1.AdminGetPaymentResponse.payment:type_name -> payment.v1.Payment
-	0,  // 10: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
-	22, // 11: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
-	22, // 12: payment.v1.Payment.expires_at:type_name -> google.protobuf.Timestamp
-	22, // 13: payment.v1.Payment.locked_until:type_name -> google.protobuf.Timestamp
-	18, // 14: payment.v1.Payment.attempts:type_name -> payment.v1.Attempt
-	19, // 15: payment.v1.Payment.refunds:type_name -> payment.v1.Refund
-	20, // 16: payment.v1.Attempt.method:type_name -> common.v1.Method
-	21, // 17: payment.v1.Attempt.provider:type_name -> common.v1.Provider
-	1,  // 18: payment.v1.Attempt.status:type_name -> payment.v1.AttemptStatus
-	2,  // 19: payment.v1.Attempt.not_created_reason:type_name -> payment.v1.NotCreatedReason
-	23, // 20: payment.v1.Attempt.instruction:type_name -> common.v1.Instruction
-	22, // 21: payment.v1.Attempt.created_at:type_name -> google.protobuf.Timestamp
-	22, // 22: payment.v1.Attempt.expires_at:type_name -> google.protobuf.Timestamp
-	22, // 23: payment.v1.Attempt.unknown_at:type_name -> google.protobuf.Timestamp
-	3,  // 24: payment.v1.Refund.status:type_name -> payment.v1.RefundStatus
-	22, // 25: payment.v1.Refund.created_at:type_name -> google.protobuf.Timestamp
-	5,  // 26: payment.v1.PaymentService.CreatePayment:input_type -> payment.v1.CreatePaymentRequest
-	7,  // 27: payment.v1.PaymentService.CreateRefund:input_type -> payment.v1.CreateRefundRequest
-	9,  // 28: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
-	11, // 29: payment.v1.PaymentService.GetCheckout:input_type -> payment.v1.GetCheckoutRequest
-	13, // 30: payment.v1.PaymentService.AdminListPayments:input_type -> payment.v1.AdminListPaymentsRequest
-	15, // 31: payment.v1.PaymentService.AdminGetPayment:input_type -> payment.v1.AdminGetPaymentRequest
-	6,  // 32: payment.v1.PaymentService.CreatePayment:output_type -> payment.v1.CreatePaymentResponse
-	8,  // 33: payment.v1.PaymentService.CreateRefund:output_type -> payment.v1.CreateRefundResponse
-	10, // 34: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.GetPaymentResponse
-	12, // 35: payment.v1.PaymentService.GetCheckout:output_type -> payment.v1.GetCheckoutResponse
-	14, // 36: payment.v1.PaymentService.AdminListPayments:output_type -> payment.v1.AdminListPaymentsResponse
-	16, // 37: payment.v1.PaymentService.AdminGetPayment:output_type -> payment.v1.AdminGetPaymentResponse
-	32, // [32:38] is the sub-list for method output_type
-	26, // [26:32] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	23, // 6: payment.v1.AdminListPaymentsRequest.method:type_name -> common.v1.Method
+	24, // 7: payment.v1.AdminListPaymentsRequest.provider:type_name -> common.v1.Provider
+	19, // 8: payment.v1.AdminListPaymentsResponse.payments:type_name -> payment.v1.Payment
+	19, // 9: payment.v1.AdminGetPaymentResponse.payment:type_name -> payment.v1.Payment
+	3,  // 10: payment.v1.AdminDecideRefundRequest.status:type_name -> payment.v1.RefundStatus
+	19, // 11: payment.v1.AdminDecideRefundResponse.payment:type_name -> payment.v1.Payment
+	0,  // 12: payment.v1.Payment.status:type_name -> payment.v1.PaymentStatus
+	25, // 13: payment.v1.Payment.created_at:type_name -> google.protobuf.Timestamp
+	25, // 14: payment.v1.Payment.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 15: payment.v1.Payment.locked_until:type_name -> google.protobuf.Timestamp
+	20, // 16: payment.v1.Payment.attempts:type_name -> payment.v1.Attempt
+	21, // 17: payment.v1.Payment.refunds:type_name -> payment.v1.Refund
+	23, // 18: payment.v1.Attempt.method:type_name -> common.v1.Method
+	24, // 19: payment.v1.Attempt.provider:type_name -> common.v1.Provider
+	1,  // 20: payment.v1.Attempt.status:type_name -> payment.v1.AttemptStatus
+	2,  // 21: payment.v1.Attempt.not_created_reason:type_name -> payment.v1.NotCreatedReason
+	26, // 22: payment.v1.Attempt.instruction:type_name -> common.v1.Instruction
+	25, // 23: payment.v1.Attempt.created_at:type_name -> google.protobuf.Timestamp
+	25, // 24: payment.v1.Attempt.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 25: payment.v1.Attempt.unknown_at:type_name -> google.protobuf.Timestamp
+	3,  // 26: payment.v1.Refund.status:type_name -> payment.v1.RefundStatus
+	25, // 27: payment.v1.Refund.created_at:type_name -> google.protobuf.Timestamp
+	22, // 28: payment.v1.Refund.decision:type_name -> payment.v1.RefundDecision
+	3,  // 29: payment.v1.RefundDecision.status:type_name -> payment.v1.RefundStatus
+	25, // 30: payment.v1.RefundDecision.decided_at:type_name -> google.protobuf.Timestamp
+	5,  // 31: payment.v1.PaymentService.CreatePayment:input_type -> payment.v1.CreatePaymentRequest
+	7,  // 32: payment.v1.PaymentService.CreateRefund:input_type -> payment.v1.CreateRefundRequest
+	9,  // 33: payment.v1.PaymentService.GetPayment:input_type -> payment.v1.GetPaymentRequest
+	11, // 34: payment.v1.PaymentService.GetCheckout:input_type -> payment.v1.GetCheckoutRequest
+	13, // 35: payment.v1.PaymentService.AdminListPayments:input_type -> payment.v1.AdminListPaymentsRequest
+	15, // 36: payment.v1.PaymentService.AdminGetPayment:input_type -> payment.v1.AdminGetPaymentRequest
+	17, // 37: payment.v1.PaymentService.AdminDecideRefund:input_type -> payment.v1.AdminDecideRefundRequest
+	6,  // 38: payment.v1.PaymentService.CreatePayment:output_type -> payment.v1.CreatePaymentResponse
+	8,  // 39: payment.v1.PaymentService.CreateRefund:output_type -> payment.v1.CreateRefundResponse
+	10, // 40: payment.v1.PaymentService.GetPayment:output_type -> payment.v1.GetPaymentResponse
+	12, // 41: payment.v1.PaymentService.GetCheckout:output_type -> payment.v1.GetCheckoutResponse
+	14, // 42: payment.v1.PaymentService.AdminListPayments:output_type -> payment.v1.AdminListPaymentsResponse
+	16, // 43: payment.v1.PaymentService.AdminGetPayment:output_type -> payment.v1.AdminGetPaymentResponse
+	18, // 44: payment.v1.PaymentService.AdminDecideRefund:output_type -> payment.v1.AdminDecideRefundResponse
+	38, // [38:45] is the sub-list for method output_type
+	31, // [31:38] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_payment_v1_payment_proto_init() }
@@ -1583,7 +1847,7 @@ func file_payment_v1_payment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_payment_v1_payment_proto_rawDesc), len(file_payment_v1_payment_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   15,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
