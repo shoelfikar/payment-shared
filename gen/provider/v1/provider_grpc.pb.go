@@ -22,6 +22,8 @@ const (
 	ProviderService_SelectProvider_FullMethodName    = "/provider.v1.ProviderService/SelectProvider"
 	ProviderService_CreateTransaction_FullMethodName = "/provider.v1.ProviderService/CreateTransaction"
 	ProviderService_FindTransactions_FullMethodName  = "/provider.v1.ProviderService/FindTransactions"
+	ProviderService_FindRefunds_FullMethodName       = "/provider.v1.ProviderService/FindRefunds"
+	ProviderService_CreateRefund_FullMethodName      = "/provider.v1.ProviderService/CreateRefund"
 )
 
 // ProviderServiceClient is the client API for ProviderService service.
@@ -43,6 +45,14 @@ type ProviderServiceClient interface {
 	// means that the provider answered and knows nothing. A failed lookup is a
 	// gRPC error, never an empty list.
 	FindTransactions(ctx context.Context, in *FindTransactionsRequest, opts ...grpc.CallOption) (*FindTransactionsResponse, error)
+	// FindRefunds reads the refunds of a paid transaction. FAILED_PRECONDITION
+	// means that the method has no refunds at this provider. Any other error means
+	// that the list could not be read.
+	FindRefunds(ctx context.Context, in *FindRefundsRequest, opts ...grpc.CallOption) (*FindRefundsResponse, error)
+	// CreateRefund sends one request to the provider and never repeats it, because
+	// Xendit returns the money again for the same reference. A gRPC error counts as
+	// OUTCOME_AMBIGUOUS. Clients must not retry this call.
+	CreateRefund(ctx context.Context, in *CreateRefundRequest, opts ...grpc.CallOption) (*CreateRefundResponse, error)
 }
 
 type providerServiceClient struct {
@@ -83,6 +93,26 @@ func (c *providerServiceClient) FindTransactions(ctx context.Context, in *FindTr
 	return out, nil
 }
 
+func (c *providerServiceClient) FindRefunds(ctx context.Context, in *FindRefundsRequest, opts ...grpc.CallOption) (*FindRefundsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FindRefundsResponse)
+	err := c.cc.Invoke(ctx, ProviderService_FindRefunds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *providerServiceClient) CreateRefund(ctx context.Context, in *CreateRefundRequest, opts ...grpc.CallOption) (*CreateRefundResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateRefundResponse)
+	err := c.cc.Invoke(ctx, ProviderService_CreateRefund_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProviderServiceServer is the server API for ProviderService service.
 // All implementations must embed UnimplementedProviderServiceServer
 // for forward compatibility.
@@ -102,6 +132,14 @@ type ProviderServiceServer interface {
 	// means that the provider answered and knows nothing. A failed lookup is a
 	// gRPC error, never an empty list.
 	FindTransactions(context.Context, *FindTransactionsRequest) (*FindTransactionsResponse, error)
+	// FindRefunds reads the refunds of a paid transaction. FAILED_PRECONDITION
+	// means that the method has no refunds at this provider. Any other error means
+	// that the list could not be read.
+	FindRefunds(context.Context, *FindRefundsRequest) (*FindRefundsResponse, error)
+	// CreateRefund sends one request to the provider and never repeats it, because
+	// Xendit returns the money again for the same reference. A gRPC error counts as
+	// OUTCOME_AMBIGUOUS. Clients must not retry this call.
+	CreateRefund(context.Context, *CreateRefundRequest) (*CreateRefundResponse, error)
 	mustEmbedUnimplementedProviderServiceServer()
 }
 
@@ -120,6 +158,12 @@ func (UnimplementedProviderServiceServer) CreateTransaction(context.Context, *Cr
 }
 func (UnimplementedProviderServiceServer) FindTransactions(context.Context, *FindTransactionsRequest) (*FindTransactionsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FindTransactions not implemented")
+}
+func (UnimplementedProviderServiceServer) FindRefunds(context.Context, *FindRefundsRequest) (*FindRefundsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FindRefunds not implemented")
+}
+func (UnimplementedProviderServiceServer) CreateRefund(context.Context, *CreateRefundRequest) (*CreateRefundResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRefund not implemented")
 }
 func (UnimplementedProviderServiceServer) mustEmbedUnimplementedProviderServiceServer() {}
 func (UnimplementedProviderServiceServer) testEmbeddedByValue()                         {}
@@ -196,6 +240,42 @@ func _ProviderService_FindTransactions_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProviderService_FindRefunds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FindRefundsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderServiceServer).FindRefunds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderService_FindRefunds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderServiceServer).FindRefunds(ctx, req.(*FindRefundsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProviderService_CreateRefund_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRefundRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderServiceServer).CreateRefund(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderService_CreateRefund_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderServiceServer).CreateRefund(ctx, req.(*CreateRefundRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProviderService_ServiceDesc is the grpc.ServiceDesc for ProviderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -214,6 +294,14 @@ var ProviderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FindTransactions",
 			Handler:    _ProviderService_FindTransactions_Handler,
+		},
+		{
+			MethodName: "FindRefunds",
+			Handler:    _ProviderService_FindRefunds_Handler,
+		},
+		{
+			MethodName: "CreateRefund",
+			Handler:    _ProviderService_CreateRefund_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
