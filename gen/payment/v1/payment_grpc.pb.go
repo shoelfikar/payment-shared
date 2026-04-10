@@ -25,6 +25,7 @@ const (
 	PaymentService_GetCheckout_FullMethodName       = "/payment.v1.PaymentService/GetCheckout"
 	PaymentService_AdminListPayments_FullMethodName = "/payment.v1.PaymentService/AdminListPayments"
 	PaymentService_AdminGetPayment_FullMethodName   = "/payment.v1.PaymentService/AdminGetPayment"
+	PaymentService_AdminDecideRefund_FullMethodName = "/payment.v1.PaymentService/AdminDecideRefund"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -53,6 +54,9 @@ type PaymentServiceClient interface {
 	// AdminGetPayment returns a payment of any merchant. The caller must have
 	// checked that an admin is asking.
 	AdminGetPayment(ctx context.Context, in *AdminGetPaymentRequest, opts ...grpc.CallOption) (*AdminGetPaymentResponse, error)
+	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
+	// money. The caller must have checked that this admin is asking.
+	AdminDecideRefund(ctx context.Context, in *AdminDecideRefundRequest, opts ...grpc.CallOption) (*AdminDecideRefundResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -123,6 +127,16 @@ func (c *paymentServiceClient) AdminGetPayment(ctx context.Context, in *AdminGet
 	return out, nil
 }
 
+func (c *paymentServiceClient) AdminDecideRefund(ctx context.Context, in *AdminDecideRefundRequest, opts ...grpc.CallOption) (*AdminDecideRefundResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminDecideRefundResponse)
+	err := c.cc.Invoke(ctx, PaymentService_AdminDecideRefund_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentServiceServer is the server API for PaymentService service.
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
@@ -149,6 +163,9 @@ type PaymentServiceServer interface {
 	// AdminGetPayment returns a payment of any merchant. The caller must have
 	// checked that an admin is asking.
 	AdminGetPayment(context.Context, *AdminGetPaymentRequest) (*AdminGetPaymentResponse, error)
+	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
+	// money. The caller must have checked that this admin is asking.
+	AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -176,6 +193,9 @@ func (UnimplementedPaymentServiceServer) AdminListPayments(context.Context, *Adm
 }
 func (UnimplementedPaymentServiceServer) AdminGetPayment(context.Context, *AdminGetPaymentRequest) (*AdminGetPaymentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminGetPayment not implemented")
+}
+func (UnimplementedPaymentServiceServer) AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminDecideRefund not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -306,6 +326,24 @@ func _PaymentService_AdminGetPayment_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_AdminDecideRefund_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminDecideRefundRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).AdminDecideRefund(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_AdminDecideRefund_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).AdminDecideRefund(ctx, req.(*AdminDecideRefundRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentService_ServiceDesc is the grpc.ServiceDesc for PaymentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -336,6 +374,10 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AdminGetPayment",
 			Handler:    _PaymentService_AdminGetPayment_Handler,
+		},
+		{
+			MethodName: "AdminDecideRefund",
+			Handler:    _PaymentService_AdminDecideRefund_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
