@@ -25,6 +25,7 @@ const (
 	PaymentService_GetCheckout_FullMethodName       = "/payment.v1.PaymentService/GetCheckout"
 	PaymentService_AdminListPayments_FullMethodName = "/payment.v1.PaymentService/AdminListPayments"
 	PaymentService_AdminGetPayment_FullMethodName   = "/payment.v1.PaymentService/AdminGetPayment"
+	PaymentService_AdminCreateRefund_FullMethodName = "/payment.v1.PaymentService/AdminCreateRefund"
 	PaymentService_AdminDecideRefund_FullMethodName = "/payment.v1.PaymentService/AdminDecideRefund"
 	PaymentService_AdminListReviews_FullMethodName  = "/payment.v1.PaymentService/AdminListReviews"
 	PaymentService_AdminCloseReview_FullMethodName  = "/payment.v1.PaymentService/AdminCloseReview"
@@ -56,6 +57,9 @@ type PaymentServiceClient interface {
 	// AdminGetPayment returns a payment of any merchant. The caller must have
 	// checked that an admin is asking.
 	AdminGetPayment(ctx context.Context, in *AdminGetPaymentRequest, opts ...grpc.CallOption) (*AdminGetPaymentResponse, error)
+	// AdminCreateRefund is CreateRefund for a payment of any merchant. The caller
+	// must have checked that this admin is asking.
+	AdminCreateRefund(ctx context.Context, in *AdminCreateRefundRequest, opts ...grpc.CallOption) (*AdminCreateRefundResponse, error)
 	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
 	// money. The caller must have checked that this admin is asking.
 	AdminDecideRefund(ctx context.Context, in *AdminDecideRefundRequest, opts ...grpc.CallOption) (*AdminDecideRefundResponse, error)
@@ -63,7 +67,8 @@ type PaymentServiceClient interface {
 	// must have checked that an admin is asking.
 	AdminListReviews(ctx context.Context, in *AdminListReviewsRequest, opts ...grpc.CallOption) (*AdminListReviewsResponse, error)
 	// AdminCloseReview says that an admin handled the money outside this system.
-	// It moves no money. The caller must have checked that this admin is asking.
+	// It moves no money, and that money cannot be refunded any more. The caller
+	// must have checked that this admin is asking.
 	AdminCloseReview(ctx context.Context, in *AdminCloseReviewRequest, opts ...grpc.CallOption) (*AdminCloseReviewResponse, error)
 }
 
@@ -135,6 +140,16 @@ func (c *paymentServiceClient) AdminGetPayment(ctx context.Context, in *AdminGet
 	return out, nil
 }
 
+func (c *paymentServiceClient) AdminCreateRefund(ctx context.Context, in *AdminCreateRefundRequest, opts ...grpc.CallOption) (*AdminCreateRefundResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminCreateRefundResponse)
+	err := c.cc.Invoke(ctx, PaymentService_AdminCreateRefund_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *paymentServiceClient) AdminDecideRefund(ctx context.Context, in *AdminDecideRefundRequest, opts ...grpc.CallOption) (*AdminDecideRefundResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AdminDecideRefundResponse)
@@ -191,6 +206,9 @@ type PaymentServiceServer interface {
 	// AdminGetPayment returns a payment of any merchant. The caller must have
 	// checked that an admin is asking.
 	AdminGetPayment(context.Context, *AdminGetPaymentRequest) (*AdminGetPaymentResponse, error)
+	// AdminCreateRefund is CreateRefund for a payment of any merchant. The caller
+	// must have checked that this admin is asking.
+	AdminCreateRefund(context.Context, *AdminCreateRefundRequest) (*AdminCreateRefundResponse, error)
 	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
 	// money. The caller must have checked that this admin is asking.
 	AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error)
@@ -198,7 +216,8 @@ type PaymentServiceServer interface {
 	// must have checked that an admin is asking.
 	AdminListReviews(context.Context, *AdminListReviewsRequest) (*AdminListReviewsResponse, error)
 	// AdminCloseReview says that an admin handled the money outside this system.
-	// It moves no money. The caller must have checked that this admin is asking.
+	// It moves no money, and that money cannot be refunded any more. The caller
+	// must have checked that this admin is asking.
 	AdminCloseReview(context.Context, *AdminCloseReviewRequest) (*AdminCloseReviewResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
@@ -227,6 +246,9 @@ func (UnimplementedPaymentServiceServer) AdminListPayments(context.Context, *Adm
 }
 func (UnimplementedPaymentServiceServer) AdminGetPayment(context.Context, *AdminGetPaymentRequest) (*AdminGetPaymentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminGetPayment not implemented")
+}
+func (UnimplementedPaymentServiceServer) AdminCreateRefund(context.Context, *AdminCreateRefundRequest) (*AdminCreateRefundResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminCreateRefund not implemented")
 }
 func (UnimplementedPaymentServiceServer) AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminDecideRefund not implemented")
@@ -366,6 +388,24 @@ func _PaymentService_AdminGetPayment_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_AdminCreateRefund_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminCreateRefundRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).AdminCreateRefund(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_AdminCreateRefund_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).AdminCreateRefund(ctx, req.(*AdminCreateRefundRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _PaymentService_AdminDecideRefund_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AdminDecideRefundRequest)
 	if err := dec(in); err != nil {
@@ -450,6 +490,10 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AdminGetPayment",
 			Handler:    _PaymentService_AdminGetPayment_Handler,
+		},
+		{
+			MethodName: "AdminCreateRefund",
+			Handler:    _PaymentService_AdminCreateRefund_Handler,
 		},
 		{
 			MethodName: "AdminDecideRefund",
