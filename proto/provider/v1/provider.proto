@@ -90,6 +90,8 @@ message Transaction {
   // Missing when a lookup does not return it, as for QRIS at Midtrans.
   common.v1.Instruction instruction = 4;
   google.protobuf.Timestamp expires_at = 5;
+  // Set for TRANSACTION_STATUS_PAID only, and only if the provider tells it.
+  google.protobuf.Timestamp paid_at = 6;
 }
 
 enum TransactionStatus {

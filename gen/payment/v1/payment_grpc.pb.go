@@ -26,6 +26,8 @@ const (
 	PaymentService_AdminListPayments_FullMethodName = "/payment.v1.PaymentService/AdminListPayments"
 	PaymentService_AdminGetPayment_FullMethodName   = "/payment.v1.PaymentService/AdminGetPayment"
 	PaymentService_AdminDecideRefund_FullMethodName = "/payment.v1.PaymentService/AdminDecideRefund"
+	PaymentService_AdminListReviews_FullMethodName  = "/payment.v1.PaymentService/AdminListReviews"
+	PaymentService_AdminCloseReview_FullMethodName  = "/payment.v1.PaymentService/AdminCloseReview"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -57,6 +59,12 @@ type PaymentServiceClient interface {
 	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
 	// money. The caller must have checked that this admin is asking.
 	AdminDecideRefund(ctx context.Context, in *AdminDecideRefundRequest, opts ...grpc.CallOption) (*AdminDecideRefundResponse, error)
+	// AdminListReviews returns the money that did not settle a payment. The caller
+	// must have checked that an admin is asking.
+	AdminListReviews(ctx context.Context, in *AdminListReviewsRequest, opts ...grpc.CallOption) (*AdminListReviewsResponse, error)
+	// AdminCloseReview says that an admin handled the money outside this system.
+	// It moves no money. The caller must have checked that this admin is asking.
+	AdminCloseReview(ctx context.Context, in *AdminCloseReviewRequest, opts ...grpc.CallOption) (*AdminCloseReviewResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -137,6 +145,26 @@ func (c *paymentServiceClient) AdminDecideRefund(ctx context.Context, in *AdminD
 	return out, nil
 }
 
+func (c *paymentServiceClient) AdminListReviews(ctx context.Context, in *AdminListReviewsRequest, opts ...grpc.CallOption) (*AdminListReviewsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminListReviewsResponse)
+	err := c.cc.Invoke(ctx, PaymentService_AdminListReviews_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paymentServiceClient) AdminCloseReview(ctx context.Context, in *AdminCloseReviewRequest, opts ...grpc.CallOption) (*AdminCloseReviewResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AdminCloseReviewResponse)
+	err := c.cc.Invoke(ctx, PaymentService_AdminCloseReview_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentServiceServer is the server API for PaymentService service.
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
@@ -166,6 +194,12 @@ type PaymentServiceServer interface {
 	// AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
 	// money. The caller must have checked that this admin is asking.
 	AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error)
+	// AdminListReviews returns the money that did not settle a payment. The caller
+	// must have checked that an admin is asking.
+	AdminListReviews(context.Context, *AdminListReviewsRequest) (*AdminListReviewsResponse, error)
+	// AdminCloseReview says that an admin handled the money outside this system.
+	// It moves no money. The caller must have checked that this admin is asking.
+	AdminCloseReview(context.Context, *AdminCloseReviewRequest) (*AdminCloseReviewResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -196,6 +230,12 @@ func (UnimplementedPaymentServiceServer) AdminGetPayment(context.Context, *Admin
 }
 func (UnimplementedPaymentServiceServer) AdminDecideRefund(context.Context, *AdminDecideRefundRequest) (*AdminDecideRefundResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AdminDecideRefund not implemented")
+}
+func (UnimplementedPaymentServiceServer) AdminListReviews(context.Context, *AdminListReviewsRequest) (*AdminListReviewsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminListReviews not implemented")
+}
+func (UnimplementedPaymentServiceServer) AdminCloseReview(context.Context, *AdminCloseReviewRequest) (*AdminCloseReviewResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AdminCloseReview not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -344,6 +384,42 @@ func _PaymentService_AdminDecideRefund_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_AdminListReviews_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminListReviewsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).AdminListReviews(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_AdminListReviews_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).AdminListReviews(ctx, req.(*AdminListReviewsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PaymentService_AdminCloseReview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AdminCloseReviewRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).AdminCloseReview(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_AdminCloseReview_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).AdminCloseReview(ctx, req.(*AdminCloseReviewRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentService_ServiceDesc is the grpc.ServiceDesc for PaymentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -378,6 +454,14 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AdminDecideRefund",
 			Handler:    _PaymentService_AdminDecideRefund_Handler,
+		},
+		{
+			MethodName: "AdminListReviews",
+			Handler:    _PaymentService_AdminListReviews_Handler,
+		},
+		{
+			MethodName: "AdminCloseReview",
+			Handler:    _PaymentService_AdminCloseReview_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
