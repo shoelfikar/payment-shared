@@ -462,8 +462,10 @@ type Transaction struct {
 	Status                TransactionStatus      `protobuf:"varint,2,opt,name=status,proto3,enum=provider.v1.TransactionStatus" json:"status,omitempty"`
 	AmountIdr             int64                  `protobuf:"varint,3,opt,name=amount_idr,json=amountIdr,proto3" json:"amount_idr,omitempty"`
 	// Missing when a lookup does not return it, as for QRIS at Midtrans.
-	Instruction   *v1.Instruction        `protobuf:"bytes,4,opt,name=instruction,proto3" json:"instruction,omitempty"`
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Instruction *v1.Instruction        `protobuf:"bytes,4,opt,name=instruction,proto3" json:"instruction,omitempty"`
+	ExpiresAt   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Set for TRANSACTION_STATUS_PAID only, and only if the provider tells it.
+	PaidAt        *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=paid_at,json=paidAt,proto3" json:"paid_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -529,6 +531,13 @@ func (x *Transaction) GetInstruction() *v1.Instruction {
 func (x *Transaction) GetExpiresAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *Transaction) GetPaidAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PaidAt
 	}
 	return nil
 }
@@ -1004,7 +1013,7 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\x19CreateTransactionResponse\x12.\n" +
 	"\aoutcome\x18\x01 \x01(\x0e2\x14.provider.v1.OutcomeR\aoutcome\x12:\n" +
 	"\vtransaction\x18\x02 \x01(\v2\x18.provider.v1.TransactionR\vtransaction\x12#\n" +
-	"\rprovider_code\x18\x03 \x01(\tR\fproviderCode\"\x91\x02\n" +
+	"\rprovider_code\x18\x03 \x01(\tR\fproviderCode\"\xc6\x02\n" +
 	"\vTransaction\x126\n" +
 	"\x17provider_transaction_id\x18\x01 \x01(\tR\x15providerTransactionId\x126\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1e.provider.v1.TransactionStatusR\x06status\x12\x1d\n" +
@@ -1012,7 +1021,8 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"amount_idr\x18\x03 \x01(\x03R\tamountIdr\x128\n" +
 	"\vinstruction\x18\x04 \x01(\v2\x16.common.v1.InstructionR\vinstruction\x129\n" +
 	"\n" +
-	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x98\x01\n" +
+	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x123\n" +
+	"\apaid_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06paidAt\"\x98\x01\n" +
 	"\x17FindTransactionsRequest\x12/\n" +
 	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
 	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12!\n" +
@@ -1116,32 +1126,33 @@ var file_provider_v1_provider_proto_depIdxs = []int32{
 	1,  // 8: provider.v1.Transaction.status:type_name -> provider.v1.TransactionStatus
 	18, // 9: provider.v1.Transaction.instruction:type_name -> common.v1.Instruction
 	17, // 10: provider.v1.Transaction.expires_at:type_name -> google.protobuf.Timestamp
-	16, // 11: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
-	15, // 12: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
-	7,  // 13: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
-	16, // 14: provider.v1.FindRefundsRequest.provider:type_name -> common.v1.Provider
-	15, // 15: provider.v1.FindRefundsRequest.method:type_name -> common.v1.Method
-	14, // 16: provider.v1.FindRefundsResponse.refunds:type_name -> provider.v1.Refund
-	16, // 17: provider.v1.CreateRefundRequest.provider:type_name -> common.v1.Provider
-	15, // 18: provider.v1.CreateRefundRequest.method:type_name -> common.v1.Method
-	0,  // 19: provider.v1.CreateRefundResponse.outcome:type_name -> provider.v1.Outcome
-	14, // 20: provider.v1.CreateRefundResponse.refund:type_name -> provider.v1.Refund
-	2,  // 21: provider.v1.Refund.status:type_name -> provider.v1.RefundStatus
-	3,  // 22: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
-	5,  // 23: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
-	8,  // 24: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
-	10, // 25: provider.v1.ProviderService.FindRefunds:input_type -> provider.v1.FindRefundsRequest
-	12, // 26: provider.v1.ProviderService.CreateRefund:input_type -> provider.v1.CreateRefundRequest
-	4,  // 27: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
-	6,  // 28: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
-	9,  // 29: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
-	11, // 30: provider.v1.ProviderService.FindRefunds:output_type -> provider.v1.FindRefundsResponse
-	13, // 31: provider.v1.ProviderService.CreateRefund:output_type -> provider.v1.CreateRefundResponse
-	27, // [27:32] is the sub-list for method output_type
-	22, // [22:27] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	17, // 11: provider.v1.Transaction.paid_at:type_name -> google.protobuf.Timestamp
+	16, // 12: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
+	15, // 13: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
+	7,  // 14: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
+	16, // 15: provider.v1.FindRefundsRequest.provider:type_name -> common.v1.Provider
+	15, // 16: provider.v1.FindRefundsRequest.method:type_name -> common.v1.Method
+	14, // 17: provider.v1.FindRefundsResponse.refunds:type_name -> provider.v1.Refund
+	16, // 18: provider.v1.CreateRefundRequest.provider:type_name -> common.v1.Provider
+	15, // 19: provider.v1.CreateRefundRequest.method:type_name -> common.v1.Method
+	0,  // 20: provider.v1.CreateRefundResponse.outcome:type_name -> provider.v1.Outcome
+	14, // 21: provider.v1.CreateRefundResponse.refund:type_name -> provider.v1.Refund
+	2,  // 22: provider.v1.Refund.status:type_name -> provider.v1.RefundStatus
+	3,  // 23: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
+	5,  // 24: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
+	8,  // 25: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
+	10, // 26: provider.v1.ProviderService.FindRefunds:input_type -> provider.v1.FindRefundsRequest
+	12, // 27: provider.v1.ProviderService.CreateRefund:input_type -> provider.v1.CreateRefundRequest
+	4,  // 28: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
+	6,  // 29: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
+	9,  // 30: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
+	11, // 31: provider.v1.ProviderService.FindRefunds:output_type -> provider.v1.FindRefundsResponse
+	13, // 32: provider.v1.ProviderService.CreateRefund:output_type -> provider.v1.CreateRefundResponse
+	28, // [28:33] is the sub-list for method output_type
+	23, // [23:28] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_provider_v1_provider_proto_init() }
