@@ -35,6 +35,10 @@ service PaymentService {
   // checked that an admin is asking.
   rpc AdminGetPayment(AdminGetPaymentRequest) returns (AdminGetPaymentResponse);
 
+  // AdminCreateRefund is CreateRefund for a payment of any merchant. The caller
+  // must have checked that this admin is asking.
+  rpc AdminCreateRefund(AdminCreateRefundRequest) returns (AdminCreateRefundResponse);
+
   // AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
   // money. The caller must have checked that this admin is asking.
   rpc AdminDecideRefund(AdminDecideRefundRequest) returns (AdminDecideRefundResponse);
@@ -44,7 +48,8 @@ service PaymentService {
   rpc AdminListReviews(AdminListReviewsRequest) returns (AdminListReviewsResponse);
 
   // AdminCloseReview says that an admin handled the money outside this system.
-  // It moves no money. The caller must have checked that this admin is asking.
+  // It moves no money, and that money cannot be refunded any more. The caller
+  // must have checked that this admin is asking.
   rpc AdminCloseReview(AdminCloseReviewRequest) returns (AdminCloseReviewResponse);
 }
 
@@ -127,6 +132,24 @@ message AdminGetPaymentResponse {
   Payment payment = 1;
 }
 
+message AdminCreateRefundRequest {
+  string admin_id = 1;
+  // Made by the form of the admin. Every admin has their own keys.
+  string idempotency_key = 2;
+  // SHA-256 of the HTTP method, path and body.
+  bytes request_hash = 3;
+  string payment_id = 4;
+  // May be empty if only one attempt of the payment is paid.
+  string attempt_id = 5;
+  int64 amount_idr = 6;
+}
+
+message AdminCreateRefundResponse {
+  Refund refund = 1;
+  // True when this is the stored answer to an earlier request.
+  bool replayed = 2;
+}
+
 message AdminDecideRefundRequest {
   string payment_id = 1;
   string refund_id = 2;
@@ -203,6 +226,10 @@ message Attempt {
   string provider_transaction_id = 10;
   // Set when the result of the create request got lost, also after it is found.
   google.protobuf.Timestamp unknown_at = 11;
+  // The money that did not go back yet. 0 if it can never be refunded here,
+  // because the method has no refunds or an admin handled it elsewhere. A refund
+  // that is not finished also blocks a new one.
+  int64 refundable_idr = 12;
 }
 
 enum AttemptStatus {
@@ -280,6 +307,11 @@ message Review {
   // Both are empty if a full refund ended the review.
   string admin_id = 14;
   string note = 15;
+  // As in Attempt. Also 0 if the attempt was paid with another transaction,
+  // because a refund returns that one.
+  int64 refundable_idr = 16;
+  // A refund of this money is not finished, so nothing else can be done now.
+  bool refund_in_progress = 17;
 }
 
 enum ReviewReason {
@@ -323,4 +355,7 @@ enum ErrorReason {
   ERROR_REASON_REFUND_NOT_IN_REVIEW = 10;
   // FAILED_PRECONDITION, HTTP 409. The review is done already.
   ERROR_REASON_REVIEW_DONE = 11;
+  // FAILED_PRECONDITION, HTTP 409. An admin handled this money outside the
+  // system, so a refund could return it twice.
+  ERROR_REASON_HANDLED_OUTSIDE = 12;
 }
