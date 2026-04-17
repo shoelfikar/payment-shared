@@ -107,6 +107,9 @@ message FindTransactionsRequest {
   common.v1.Provider provider = 1;
   common.v1.Method method = 2;
   string reference_id = 3;
+  // From a webhook, if it has one. The answer then also has this transaction,
+  // unless it belongs to another reference.
+  string provider_transaction_id = 4;
 }
 
 message FindTransactionsResponse {

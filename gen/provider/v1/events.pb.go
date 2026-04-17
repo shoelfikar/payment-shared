@@ -77,13 +77,16 @@ func (WebhookSubject) EnumDescriptor() ([]byte, []int) {
 type WebhookReceived struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The same for a webhook that the provider sends again.
-	EventId       string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
-	Provider      v1.Provider            `protobuf:"varint,2,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
-	ReferenceId   string                 `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
-	Subject       WebhookSubject         `protobuf:"varint,4,opt,name=subject,proto3,enum=provider.v1.WebhookSubject" json:"subject,omitempty"`
-	ReceivedAt    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EventId     string                 `protobuf:"bytes,1,opt,name=event_id,json=eventId,proto3" json:"event_id,omitempty"`
+	Provider    v1.Provider            `protobuf:"varint,2,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
+	ReferenceId string                 `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	Subject     WebhookSubject         `protobuf:"varint,4,opt,name=subject,proto3,enum=provider.v1.WebhookSubject" json:"subject,omitempty"`
+	ReceivedAt  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
+	// Only from a provider whose search by reference_id finds one transaction at
+	// most. It is not signed, so the search must check that it fits the reference.
+	ProviderTransactionId string `protobuf:"bytes,6,opt,name=provider_transaction_id,json=providerTransactionId,proto3" json:"provider_transaction_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *WebhookReceived) Reset() {
@@ -151,18 +154,26 @@ func (x *WebhookReceived) GetReceivedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *WebhookReceived) GetProviderTransactionId() string {
+	if x != nil {
+		return x.ProviderTransactionId
+	}
+	return ""
+}
+
 var File_provider_v1_events_proto protoreflect.FileDescriptor
 
 const file_provider_v1_events_proto_rawDesc = "" +
 	"\n" +
-	"\x18provider/v1/events.proto\x12\vprovider.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf4\x01\n" +
+	"\x18provider/v1/events.proto\x12\vprovider.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xac\x02\n" +
 	"\x0fWebhookReceived\x12\x19\n" +
 	"\bevent_id\x18\x01 \x01(\tR\aeventId\x12/\n" +
 	"\bprovider\x18\x02 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12!\n" +
 	"\freference_id\x18\x03 \x01(\tR\vreferenceId\x125\n" +
 	"\asubject\x18\x04 \x01(\x0e2\x1b.provider.v1.WebhookSubjectR\asubject\x12;\n" +
 	"\vreceived_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"receivedAt*j\n" +
+	"receivedAt\x126\n" +
+	"\x17provider_transaction_id\x18\x06 \x01(\tR\x15providerTransactionId*j\n" +
 	"\x0eWebhookSubject\x12\x1f\n" +
 	"\x1bWEBHOOK_SUBJECT_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17WEBHOOK_SUBJECT_PAYMENT\x10\x01\x12\x1a\n" +

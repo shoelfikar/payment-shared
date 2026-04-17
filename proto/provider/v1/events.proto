@@ -16,6 +16,9 @@ message WebhookReceived {
   string reference_id = 3;
   WebhookSubject subject = 4;
   google.protobuf.Timestamp received_at = 5;
+  // Only from a provider whose search by reference_id finds one transaction at
+  // most. It is not signed, so the search must check that it fits the reference.
+  string provider_transaction_id = 6;
 }
 
 enum WebhookSubject {
