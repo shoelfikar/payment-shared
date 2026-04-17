@@ -543,12 +543,15 @@ func (x *Transaction) GetPaidAt() *timestamppb.Timestamp {
 }
 
 type FindTransactionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      v1.Provider            `protobuf:"varint,1,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
-	Method        v1.Method              `protobuf:"varint,2,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
-	ReferenceId   string                 `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Provider    v1.Provider            `protobuf:"varint,1,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
+	Method      v1.Method              `protobuf:"varint,2,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
+	ReferenceId string                 `protobuf:"bytes,3,opt,name=reference_id,json=referenceId,proto3" json:"reference_id,omitempty"`
+	// From a webhook, if it has one. The answer then also has this transaction,
+	// unless it belongs to another reference.
+	ProviderTransactionId string `protobuf:"bytes,4,opt,name=provider_transaction_id,json=providerTransactionId,proto3" json:"provider_transaction_id,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *FindTransactionsRequest) Reset() {
@@ -598,6 +601,13 @@ func (x *FindTransactionsRequest) GetMethod() v1.Method {
 func (x *FindTransactionsRequest) GetReferenceId() string {
 	if x != nil {
 		return x.ReferenceId
+	}
+	return ""
+}
+
+func (x *FindTransactionsRequest) GetProviderTransactionId() string {
+	if x != nil {
+		return x.ProviderTransactionId
 	}
 	return ""
 }
@@ -1022,11 +1032,12 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\vinstruction\x18\x04 \x01(\v2\x16.common.v1.InstructionR\vinstruction\x129\n" +
 	"\n" +
 	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x123\n" +
-	"\apaid_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06paidAt\"\x98\x01\n" +
+	"\apaid_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06paidAt\"\xd0\x01\n" +
 	"\x17FindTransactionsRequest\x12/\n" +
 	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
 	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12!\n" +
-	"\freference_id\x18\x03 \x01(\tR\vreferenceId\"X\n" +
+	"\freference_id\x18\x03 \x01(\tR\vreferenceId\x126\n" +
+	"\x17provider_transaction_id\x18\x04 \x01(\tR\x15providerTransactionId\"X\n" +
 	"\x18FindTransactionsResponse\x12<\n" +
 	"\ftransactions\x18\x01 \x03(\v2\x18.provider.v1.TransactionR\ftransactions\"\xcb\x01\n" +
 	"\x12FindRefundsRequest\x12/\n" +
