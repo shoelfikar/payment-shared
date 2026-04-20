@@ -358,4 +358,7 @@ enum ErrorReason {
   // FAILED_PRECONDITION, HTTP 409. An admin handled this money outside the
   // system, so a refund could return it twice.
   ERROR_REASON_HANDLED_OUTSIDE = 12;
+  // FAILED_PRECONDITION, HTTP 422. The provider only returns the whole amount.
+  // The metadata has the refundable_idr.
+  ERROR_REASON_FULL_REFUND_ONLY = 13;
 }
