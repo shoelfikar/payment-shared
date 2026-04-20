@@ -387,6 +387,9 @@ const (
 	// FAILED_PRECONDITION, HTTP 409. An admin handled this money outside the
 	// system, so a refund could return it twice.
 	ErrorReason_ERROR_REASON_HANDLED_OUTSIDE ErrorReason = 12
+	// FAILED_PRECONDITION, HTTP 422. The provider only returns the whole amount.
+	// The metadata has the refundable_idr.
+	ErrorReason_ERROR_REASON_FULL_REFUND_ONLY ErrorReason = 13
 )
 
 // Enum value maps for ErrorReason.
@@ -405,6 +408,7 @@ var (
 		10: "ERROR_REASON_REFUND_NOT_IN_REVIEW",
 		11: "ERROR_REASON_REVIEW_DONE",
 		12: "ERROR_REASON_HANDLED_OUTSIDE",
+		13: "ERROR_REASON_FULL_REFUND_ONLY",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":            0,
@@ -420,6 +424,7 @@ var (
 		"ERROR_REASON_REFUND_NOT_IN_REVIEW":   10,
 		"ERROR_REASON_REVIEW_DONE":            11,
 		"ERROR_REASON_HANDLED_OUTSIDE":        12,
+		"ERROR_REASON_FULL_REFUND_ONLY":       13,
 	}
 )
 
@@ -2425,7 +2430,7 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\fReviewStatus\x12\x1d\n" +
 	"\x19REVIEW_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12REVIEW_STATUS_OPEN\x10\x01\x12\x16\n" +
-	"\x12REVIEW_STATUS_DONE\x10\x02*\xe2\x03\n" +
+	"\x12REVIEW_STATUS_DONE\x10\x02*\x85\x04\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12%\n" +
 	"!ERROR_REASON_ORDER_REFERENCE_USED\x10\x01\x12$\n" +
@@ -2440,7 +2445,8 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"!ERROR_REASON_REFUND_NOT_IN_REVIEW\x10\n" +
 	"\x12\x1c\n" +
 	"\x18ERROR_REASON_REVIEW_DONE\x10\v\x12 \n" +
-	"\x1cERROR_REASON_HANDLED_OUTSIDE\x10\f2\x96\a\n" +
+	"\x1cERROR_REASON_HANDLED_OUTSIDE\x10\f\x12!\n" +
+	"\x1dERROR_REASON_FULL_REFUND_ONLY\x10\r2\x96\a\n" +
 	"\x0ePaymentService\x12T\n" +
 	"\rCreatePayment\x12 .payment.v1.CreatePaymentRequest\x1a!.payment.v1.CreatePaymentResponse\x12Q\n" +
 	"\fCreateRefund\x12\x1f.payment.v1.CreateRefundRequest\x1a .payment.v1.CreateRefundResponse\x12K\n" +

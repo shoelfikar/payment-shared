@@ -4,13 +4,21 @@ package support
 
 import commonv1 "github.com/shoelfikar/payment-shared/gen/common/v1"
 
-// Refunds is false for a virtual account, which Xendit refuses, and for OVO,
-// where only merchant-initiated payments have refunds.
+// Refunds is false for a virtual account, which both providers refuse, and for
+// OVO. At Xendit only merchant-initiated payments by OVO have refunds, and our
+// rules leave them out at Midtrans too.
 // https://docs.xendit.co/docs/ovo
+// https://docs.midtrans.com/reference/refund-transaction
 func Refunds(p commonv1.Provider, m commonv1.Method) bool {
 	switch m {
 	case commonv1.Method_METHOD_QRIS, commonv1.Method_METHOD_DANA, commonv1.Method_METHOD_SHOPEEPAY:
-		return p == commonv1.Provider_PROVIDER_XENDIT
+		return p == commonv1.Provider_PROVIDER_XENDIT || p == commonv1.Provider_PROVIDER_MIDTRANS
 	}
 	return false
+}
+
+// PartialRefunds is false if the provider may only return the whole amount. The
+// docs of Midtrans contradict each other about ShopeePay, and we cannot test it.
+func PartialRefunds(p commonv1.Provider, m commonv1.Method) bool {
+	return Refunds(p, m) && !(p == commonv1.Provider_PROVIDER_MIDTRANS && m == commonv1.Method_METHOD_SHOPEEPAY)
 }
