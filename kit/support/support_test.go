@@ -8,10 +8,12 @@ import (
 
 func TestRefunds(t *testing.T) {
 	all := map[commonv1.Method]bool{commonv1.Method_METHOD_QRIS: true, commonv1.Method_METHOD_DANA: true, commonv1.Method_METHOD_SHOPEEPAY: true}
-	refunds := map[commonv1.Provider]map[commonv1.Method]bool{commonv1.Provider_PROVIDER_XENDIT: all, commonv1.Provider_PROVIDER_MIDTRANS: all}
+	wallets := map[commonv1.Method]bool{commonv1.Method_METHOD_DANA: true, commonv1.Method_METHOD_SHOPEEPAY: true}
+	refunds := map[commonv1.Provider]map[commonv1.Method]bool{commonv1.Provider_PROVIDER_XENDIT: all, commonv1.Provider_PROVIDER_MIDTRANS: all, commonv1.Provider_PROVIDER_DOKU: wallets}
 	partial := map[commonv1.Provider]map[commonv1.Method]bool{
 		commonv1.Provider_PROVIDER_XENDIT:   all,
 		commonv1.Provider_PROVIDER_MIDTRANS: {commonv1.Method_METHOD_QRIS: true, commonv1.Method_METHOD_DANA: true},
+		commonv1.Provider_PROVIDER_DOKU:     wallets,
 	}
 	for p, name := range commonv1.Provider_name {
 		for m, method := range commonv1.Method_name {
