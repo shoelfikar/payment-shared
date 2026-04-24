@@ -4,15 +4,18 @@ package support
 
 import commonv1 "github.com/shoelfikar/payment-shared/gen/common/v1"
 
-// Refunds is false for a virtual account, which both providers refuse, and for
-// OVO. At Xendit only merchant-initiated payments by OVO have refunds, and our
-// rules leave them out at Midtrans too.
+// Refunds is false for a virtual account, which every provider refuses, and for
+// OVO. At Xendit only merchant-initiated payments by OVO have refunds, DOKU has
+// none, and our rules leave them out at Midtrans too. We do not refund payments
+// by QRIS at DOKU yet.
 // https://docs.xendit.co/docs/ovo
 // https://docs.midtrans.com/reference/refund-transaction
 func Refunds(p commonv1.Provider, m commonv1.Method) bool {
 	switch m {
-	case commonv1.Method_METHOD_QRIS, commonv1.Method_METHOD_DANA, commonv1.Method_METHOD_SHOPEEPAY:
+	case commonv1.Method_METHOD_QRIS:
 		return p == commonv1.Provider_PROVIDER_XENDIT || p == commonv1.Provider_PROVIDER_MIDTRANS
+	case commonv1.Method_METHOD_DANA, commonv1.Method_METHOD_SHOPEEPAY:
+		return p != commonv1.Provider_PROVIDER_UNSPECIFIED
 	}
 	return false
 }
