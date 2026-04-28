@@ -15,7 +15,12 @@ service PaymentService {
   // with an attempt in ATTEMPT_STATUS_UNKNOWN.
   rpc CreatePayment(CreatePaymentRequest) returns (CreatePaymentResponse);
 
-  // GetPayment returns the payment with every attempt, oldest first.
+  // CreateRefund stores the refund of a paid attempt before the provider is
+  // called. An unknown provider result is not an error: the refund comes back
+  // with REFUND_STATUS_UNKNOWN.
+  rpc CreateRefund(CreateRefundRequest) returns (CreateRefundResponse);
+
+  // GetPayment returns the payment with every attempt and refund, oldest first.
   rpc GetPayment(GetPaymentRequest) returns (GetPaymentResponse);
 
   // GetCheckout returns the payment of a payment page. Its token is the only
@@ -29,6 +34,23 @@ service PaymentService {
   // AdminGetPayment returns a payment of any merchant. The caller must have
   // checked that an admin is asking.
   rpc AdminGetPayment(AdminGetPaymentRequest) returns (AdminGetPaymentResponse);
+
+  // AdminCreateRefund is CreateRefund for a payment of any merchant. The caller
+  // must have checked that this admin is asking.
+  rpc AdminCreateRefund(AdminCreateRefundRequest) returns (AdminCreateRefundResponse);
+
+  // AdminDecideRefund ends a refund in REFUND_STATUS_NEEDS_REVIEW. It moves no
+  // money. The caller must have checked that this admin is asking.
+  rpc AdminDecideRefund(AdminDecideRefundRequest) returns (AdminDecideRefundResponse);
+
+  // AdminListReviews returns the money that did not settle a payment. The caller
+  // must have checked that an admin is asking.
+  rpc AdminListReviews(AdminListReviewsRequest) returns (AdminListReviewsResponse);
+
+  // AdminCloseReview says that an admin handled the money outside this system.
+  // It moves no money, and that money cannot be refunded any more. The caller
+  // must have checked that this admin is asking.
+  rpc AdminCloseReview(AdminCloseReviewRequest) returns (AdminCloseReviewResponse);
 }
 
 message CreatePaymentRequest {
@@ -46,6 +68,24 @@ message CreatePaymentRequest {
 
 message CreatePaymentResponse {
   Payment payment = 1;
+  // True when this is the stored answer to an earlier request.
+  bool replayed = 2;
+}
+
+message CreateRefundRequest {
+  string merchant_id = 1;
+  // The key that the merchant sent. It is never passed on to a provider.
+  string idempotency_key = 2;
+  // SHA-256 of the HTTP method, path and body.
+  bytes request_hash = 3;
+  string payment_id = 4;
+  // May be empty if only one attempt of the payment is paid.
+  string attempt_id = 5;
+  int64 amount_idr = 6;
+}
+
+message CreateRefundResponse {
+  Refund refund = 1;
   // True when this is the stored answer to an earlier request.
   bool replayed = 2;
 }
@@ -92,6 +132,62 @@ message AdminGetPaymentResponse {
   Payment payment = 1;
 }
 
+message AdminCreateRefundRequest {
+  string admin_id = 1;
+  // Made by the form of the admin. Every admin has their own keys.
+  string idempotency_key = 2;
+  // SHA-256 of the HTTP method, path and body.
+  bytes request_hash = 3;
+  string payment_id = 4;
+  // May be empty if only one attempt of the payment is paid.
+  string attempt_id = 5;
+  int64 amount_idr = 6;
+}
+
+message AdminCreateRefundResponse {
+  Refund refund = 1;
+  // True when this is the stored answer to an earlier request.
+  bool replayed = 2;
+}
+
+message AdminDecideRefundRequest {
+  string payment_id = 1;
+  string refund_id = 2;
+  // REFUND_STATUS_SUCCEEDED or REFUND_STATUS_FAILED.
+  RefundStatus status = 3;
+  // Why. It must not be empty.
+  string note = 4;
+  string admin_id = 5;
+}
+
+message AdminDecideRefundResponse {
+  Payment payment = 1;
+}
+
+message AdminListReviewsRequest {
+  // Not set matches both.
+  ReviewStatus status = 1;
+  // Gives the page after the review with this ID.
+  string after_id = 2;
+}
+
+message AdminListReviewsResponse {
+  // Newest first, 50 at most.
+  repeated Review reviews = 1;
+  bool more = 2;
+}
+
+message AdminCloseReviewRequest {
+  string review_id = 1;
+  // What was done with the money. It must not be empty.
+  string note = 2;
+  string admin_id = 3;
+}
+
+message AdminCloseReviewResponse {
+  Review review = 1;
+}
+
 message Payment {
   string id = 1;
   string order_reference = 2;
@@ -104,6 +200,7 @@ message Payment {
   // Set while an OVO attempt blocks new attempts.
   google.protobuf.Timestamp locked_until = 8;
   repeated Attempt attempts = 9;
+  repeated Refund refunds = 10;
 }
 
 enum PaymentStatus {
@@ -129,6 +226,10 @@ message Attempt {
   string provider_transaction_id = 10;
   // Set when the result of the create request got lost, also after it is found.
   google.protobuf.Timestamp unknown_at = 11;
+  // The money that did not go back yet. 0 if it can never be refunded here,
+  // because the method has no refunds or an admin handled it elsewhere. A refund
+  // that is not finished also blocks a new one.
+  int64 refundable_idr = 12;
 }
 
 enum AttemptStatus {
@@ -149,6 +250,84 @@ enum NotCreatedReason {
   NOT_CREATED_REASON_NOT_FOUND = 3;
 }
 
+message Refund {
+  string id = 1;
+  string attempt_id = 2;
+  int64 amount_idr = 3;
+  RefundStatus status = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // The rest is for admins. An admin needs reference_id to find the refund at the
+  // provider.
+  string reference_id = 6;
+  // Empty until the provider tells it.
+  string provider_refund_id = 7;
+  // The code of a refusal, or of an answer that was not clear.
+  string provider_code = 8;
+  // Set if an admin ended the refund.
+  RefundDecision decision = 9;
+}
+
+message RefundDecision {
+  string admin_id = 1;
+  RefundStatus status = 2;
+  string note = 3;
+  google.protobuf.Timestamp decided_at = 4;
+}
+
+// Only one refund of an attempt can be in one of the first four statuses.
+enum RefundStatus {
+  REFUND_STATUS_UNSPECIFIED = 0;
+  REFUND_STATUS_SENDING = 1;
+  REFUND_STATUS_UNKNOWN = 2;
+  REFUND_STATUS_PENDING = 3;
+  // An admin must decide, because the provider does not know the refund.
+  REFUND_STATUS_NEEDS_REVIEW = 4;
+  REFUND_STATUS_SUCCEEDED = 5;
+  REFUND_STATUS_FAILED = 6;
+}
+
+// Review is one transaction of a provider whose money did not settle a payment.
+message Review {
+  string id = 1;
+  string payment_id = 2;
+  string order_reference = 3;
+  string attempt_id = 4;
+  common.v1.Method method = 5;
+  common.v1.Provider provider = 6;
+  // Our reference_id if the provider did not tell an ID.
+  string provider_transaction_id = 7;
+  int64 amount_idr = 8;
+  ReviewReason reason = 9;
+  // When we learned of the payment if the provider did not tell the time.
+  google.protobuf.Timestamp paid_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  ReviewStatus status = 12;
+  // Set for REVIEW_STATUS_DONE only.
+  google.protobuf.Timestamp done_at = 13;
+  // Both are empty if a full refund ended the review.
+  string admin_id = 14;
+  string note = 15;
+  // As in Attempt. Also 0 if the attempt was paid with another transaction,
+  // because a refund returns that one.
+  int64 refundable_idr = 16;
+  // A refund of this money is not finished, so nothing else can be done now.
+  bool refund_in_progress = 17;
+}
+
+enum ReviewReason {
+  REVIEW_REASON_UNSPECIFIED = 0;
+  // The payment was already paid.
+  REVIEW_REASON_EXTRA_PAYMENT = 1;
+  // The amount is not that of the payment, so the payment is not settled.
+  REVIEW_REASON_WRONG_AMOUNT = 2;
+}
+
+enum ReviewStatus {
+  REVIEW_STATUS_UNSPECIFIED = 0;
+  REVIEW_STATUS_OPEN = 1;
+  REVIEW_STATUS_DONE = 2;
+}
+
 enum ErrorReason {
   ERROR_REASON_UNSPECIFIED = 0;
   // ALREADY_EXISTS, HTTP 409. The metadata has the payment_id.
@@ -159,4 +338,27 @@ enum ErrorReason {
   ERROR_REASON_IDEMPOTENCY_KEY_REUSED = 3;
   // UNAVAILABLE, HTTP 503. The answer is not stored for the key.
   ERROR_REASON_PROVIDERS_UNAVAILABLE = 4;
+  // FAILED_PRECONDITION, HTTP 422. The attempt is not paid, or its method has no
+  // refunds.
+  ERROR_REASON_NOT_REFUNDABLE = 5;
+  // FAILED_PRECONDITION, HTTP 422. Several attempts are paid.
+  ERROR_REASON_ATTEMPT_ID_REQUIRED = 6;
+  // FAILED_PRECONDITION, HTTP 422. The metadata has the refundable_idr.
+  ERROR_REASON_REFUND_TOO_LARGE = 7;
+  // ABORTED, HTTP 409 with Retry-After. Another refund of the attempt runs.
+  ERROR_REASON_REFUND_IN_PROGRESS = 8;
+  // ABORTED, HTTP 409 with Retry-After. The provider is not ready to refund a
+  // payment that was just made.
+  ERROR_REASON_REFUND_NOT_READY = 9;
+  // FAILED_PRECONDITION, HTTP 409. The refund does not wait for an admin, or not
+  // any more.
+  ERROR_REASON_REFUND_NOT_IN_REVIEW = 10;
+  // FAILED_PRECONDITION, HTTP 409. The review is done already.
+  ERROR_REASON_REVIEW_DONE = 11;
+  // FAILED_PRECONDITION, HTTP 409. An admin handled this money outside the
+  // system, so a refund could return it twice.
+  ERROR_REASON_HANDLED_OUTSIDE = 12;
+  // FAILED_PRECONDITION, HTTP 422. The provider only returns the whole amount.
+  // The metadata has the refundable_idr.
+  ERROR_REASON_FULL_REFUND_ONLY = 13;
 }
