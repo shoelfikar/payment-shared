@@ -361,4 +361,7 @@ enum ErrorReason {
   // FAILED_PRECONDITION, HTTP 422. The provider only returns the whole amount.
   // The metadata has the refundable_idr.
   ERROR_REASON_FULL_REFUND_ONLY = 13;
+  // FAILED_PRECONDITION, HTTP 422. An admin switched refunds off for this method
+  // at this provider.
+  ERROR_REASON_REFUNDS_OFF = 14;
 }
