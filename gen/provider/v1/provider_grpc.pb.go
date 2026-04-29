@@ -24,14 +24,17 @@ const (
 	ProviderService_FindTransactions_FullMethodName  = "/provider.v1.ProviderService/FindTransactions"
 	ProviderService_FindRefunds_FullMethodName       = "/provider.v1.ProviderService/FindRefunds"
 	ProviderService_CreateRefund_FullMethodName      = "/provider.v1.ProviderService/CreateRefund"
+	ProviderService_ListRoutes_FullMethodName        = "/provider.v1.ProviderService/ListRoutes"
+	ProviderService_UpdateRoutes_FullMethodName      = "/provider.v1.ProviderService/UpdateRoutes"
 )
 
 // ProviderServiceClient is the client API for ProviderService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// ProviderService talks to Xendit, Midtrans and DOKU. Only payment-service
-// calls it.
+// ProviderService talks to Xendit, Midtrans and DOKU for payment-service. It also
+// keeps which of them takes which method, and gateway-service lets admins change
+// that.
 type ProviderServiceClient interface {
 	// SelectProvider picks the first provider that is enabled for the method and
 	// whose circuit breaker is not open. The caller stores its choice before it
@@ -53,6 +56,13 @@ type ProviderServiceClient interface {
 	// Xendit returns the money again for the same reference. A gRPC error counts as
 	// OUTCOME_AMBIGUOUS. Clients must not retry this call.
 	CreateRefund(ctx context.Context, in *CreateRefundRequest, opts ...grpc.CallOption) (*CreateRefundResponse, error)
+	// ListRoutes returns every provider of every method, in the order in which
+	// SelectProvider tries them.
+	ListRoutes(ctx context.Context, in *ListRoutesRequest, opts ...grpc.CallOption) (*ListRoutesResponse, error)
+	// UpdateRoutes replaces the order and the switches of one method. They only
+	// count for new attempts and new refunds. FAILED_PRECONDITION means that
+	// something is switched on that cannot work, and then nothing changes.
+	UpdateRoutes(ctx context.Context, in *UpdateRoutesRequest, opts ...grpc.CallOption) (*UpdateRoutesResponse, error)
 }
 
 type providerServiceClient struct {
@@ -113,12 +123,33 @@ func (c *providerServiceClient) CreateRefund(ctx context.Context, in *CreateRefu
 	return out, nil
 }
 
+func (c *providerServiceClient) ListRoutes(ctx context.Context, in *ListRoutesRequest, opts ...grpc.CallOption) (*ListRoutesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListRoutesResponse)
+	err := c.cc.Invoke(ctx, ProviderService_ListRoutes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *providerServiceClient) UpdateRoutes(ctx context.Context, in *UpdateRoutesRequest, opts ...grpc.CallOption) (*UpdateRoutesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateRoutesResponse)
+	err := c.cc.Invoke(ctx, ProviderService_UpdateRoutes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProviderServiceServer is the server API for ProviderService service.
 // All implementations must embed UnimplementedProviderServiceServer
 // for forward compatibility.
 //
-// ProviderService talks to Xendit, Midtrans and DOKU. Only payment-service
-// calls it.
+// ProviderService talks to Xendit, Midtrans and DOKU for payment-service. It also
+// keeps which of them takes which method, and gateway-service lets admins change
+// that.
 type ProviderServiceServer interface {
 	// SelectProvider picks the first provider that is enabled for the method and
 	// whose circuit breaker is not open. The caller stores its choice before it
@@ -140,6 +171,13 @@ type ProviderServiceServer interface {
 	// Xendit returns the money again for the same reference. A gRPC error counts as
 	// OUTCOME_AMBIGUOUS. Clients must not retry this call.
 	CreateRefund(context.Context, *CreateRefundRequest) (*CreateRefundResponse, error)
+	// ListRoutes returns every provider of every method, in the order in which
+	// SelectProvider tries them.
+	ListRoutes(context.Context, *ListRoutesRequest) (*ListRoutesResponse, error)
+	// UpdateRoutes replaces the order and the switches of one method. They only
+	// count for new attempts and new refunds. FAILED_PRECONDITION means that
+	// something is switched on that cannot work, and then nothing changes.
+	UpdateRoutes(context.Context, *UpdateRoutesRequest) (*UpdateRoutesResponse, error)
 	mustEmbedUnimplementedProviderServiceServer()
 }
 
@@ -164,6 +202,12 @@ func (UnimplementedProviderServiceServer) FindRefunds(context.Context, *FindRefu
 }
 func (UnimplementedProviderServiceServer) CreateRefund(context.Context, *CreateRefundRequest) (*CreateRefundResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateRefund not implemented")
+}
+func (UnimplementedProviderServiceServer) ListRoutes(context.Context, *ListRoutesRequest) (*ListRoutesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListRoutes not implemented")
+}
+func (UnimplementedProviderServiceServer) UpdateRoutes(context.Context, *UpdateRoutesRequest) (*UpdateRoutesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateRoutes not implemented")
 }
 func (UnimplementedProviderServiceServer) mustEmbedUnimplementedProviderServiceServer() {}
 func (UnimplementedProviderServiceServer) testEmbeddedByValue()                         {}
@@ -276,6 +320,42 @@ func _ProviderService_CreateRefund_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProviderService_ListRoutes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRoutesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderServiceServer).ListRoutes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderService_ListRoutes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderServiceServer).ListRoutes(ctx, req.(*ListRoutesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ProviderService_UpdateRoutes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateRoutesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderServiceServer).UpdateRoutes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderService_UpdateRoutes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderServiceServer).UpdateRoutes(ctx, req.(*UpdateRoutesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProviderService_ServiceDesc is the grpc.ServiceDesc for ProviderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -302,6 +382,14 @@ var ProviderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateRefund",
 			Handler:    _ProviderService_CreateRefund_Handler,
+		},
+		{
+			MethodName: "ListRoutes",
+			Handler:    _ProviderService_ListRoutes_Handler,
+		},
+		{
+			MethodName: "UpdateRoutes",
+			Handler:    _ProviderService_UpdateRoutes_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

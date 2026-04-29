@@ -7,8 +7,9 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1";
 
-// ProviderService talks to Xendit, Midtrans and DOKU. Only payment-service
-// calls it.
+// ProviderService talks to Xendit, Midtrans and DOKU for payment-service. It also
+// keeps which of them takes which method, and gateway-service lets admins change
+// that.
 service ProviderService {
   // SelectProvider picks the first provider that is enabled for the method and
   // whose circuit breaker is not open. The caller stores its choice before it
@@ -34,6 +35,45 @@ service ProviderService {
   // Xendit returns the money again for the same reference. A gRPC error counts as
   // OUTCOME_AMBIGUOUS. Clients must not retry this call.
   rpc CreateRefund(CreateRefundRequest) returns (CreateRefundResponse);
+
+  // ListRoutes returns every provider of every method, in the order in which
+  // SelectProvider tries them.
+  rpc ListRoutes(ListRoutesRequest) returns (ListRoutesResponse);
+
+  // UpdateRoutes replaces the order and the switches of one method. They only
+  // count for new attempts and new refunds. FAILED_PRECONDITION means that
+  // something is switched on that cannot work, and then nothing changes.
+  rpc UpdateRoutes(UpdateRoutesRequest) returns (UpdateRoutesResponse);
+}
+
+// Route is a provider that can take a method.
+message Route {
+  common.v1.Method method = 1;
+  common.v1.Provider provider = 2;
+  // New attempts may go there.
+  bool payments = 3;
+  // New refunds may go there, also of payments from before it was switched off.
+  bool refunds = 4;
+  // Without credentials, payments and refunds cannot be switched on.
+  bool has_credentials = 5;
+}
+
+message ListRoutesRequest {}
+
+message ListRoutesResponse {
+  repeated Route routes = 1;
+}
+
+message UpdateRoutesRequest {
+  common.v1.Method method = 1;
+  // Every provider once, in the new order. Only the provider and the two
+  // switches count.
+  repeated Route routes = 2;
+  string admin_id = 3;
+}
+
+message UpdateRoutesResponse {
+  repeated Route routes = 1;
 }
 
 message SelectProviderRequest {
@@ -129,6 +169,8 @@ message FindRefundsResponse {
   // What CreateRefund needs. Empty while the provider has not told it yet.
   string provider_payment_id = 1;
   repeated Refund refunds = 2;
+  // An admin switched new refunds off. The ones in the list still go on.
+  bool new_refunds_off = 3;
 }
 
 message CreateRefundRequest {

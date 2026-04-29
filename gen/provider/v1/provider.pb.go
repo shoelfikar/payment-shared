@@ -192,6 +192,272 @@ func (RefundStatus) EnumDescriptor() ([]byte, []int) {
 	return file_provider_v1_provider_proto_rawDescGZIP(), []int{2}
 }
 
+// Route is a provider that can take a method.
+type Route struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Method   v1.Method              `protobuf:"varint,1,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
+	Provider v1.Provider            `protobuf:"varint,2,opt,name=provider,proto3,enum=common.v1.Provider" json:"provider,omitempty"`
+	// New attempts may go there.
+	Payments bool `protobuf:"varint,3,opt,name=payments,proto3" json:"payments,omitempty"`
+	// New refunds may go there, also of payments from before it was switched off.
+	Refunds bool `protobuf:"varint,4,opt,name=refunds,proto3" json:"refunds,omitempty"`
+	// Without credentials, payments and refunds cannot be switched on.
+	HasCredentials bool `protobuf:"varint,5,opt,name=has_credentials,json=hasCredentials,proto3" json:"has_credentials,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Route) Reset() {
+	*x = Route{}
+	mi := &file_provider_v1_provider_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Route) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Route) ProtoMessage() {}
+
+func (x *Route) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Route.ProtoReflect.Descriptor instead.
+func (*Route) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Route) GetMethod() v1.Method {
+	if x != nil {
+		return x.Method
+	}
+	return v1.Method(0)
+}
+
+func (x *Route) GetProvider() v1.Provider {
+	if x != nil {
+		return x.Provider
+	}
+	return v1.Provider(0)
+}
+
+func (x *Route) GetPayments() bool {
+	if x != nil {
+		return x.Payments
+	}
+	return false
+}
+
+func (x *Route) GetRefunds() bool {
+	if x != nil {
+		return x.Refunds
+	}
+	return false
+}
+
+func (x *Route) GetHasCredentials() bool {
+	if x != nil {
+		return x.HasCredentials
+	}
+	return false
+}
+
+type ListRoutesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRoutesRequest) Reset() {
+	*x = ListRoutesRequest{}
+	mi := &file_provider_v1_provider_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRoutesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRoutesRequest) ProtoMessage() {}
+
+func (x *ListRoutesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRoutesRequest.ProtoReflect.Descriptor instead.
+func (*ListRoutesRequest) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{1}
+}
+
+type ListRoutesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Routes        []*Route               `protobuf:"bytes,1,rep,name=routes,proto3" json:"routes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRoutesResponse) Reset() {
+	*x = ListRoutesResponse{}
+	mi := &file_provider_v1_provider_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRoutesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRoutesResponse) ProtoMessage() {}
+
+func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRoutesResponse.ProtoReflect.Descriptor instead.
+func (*ListRoutesResponse) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListRoutesResponse) GetRoutes() []*Route {
+	if x != nil {
+		return x.Routes
+	}
+	return nil
+}
+
+type UpdateRoutesRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Method v1.Method              `protobuf:"varint,1,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
+	// Every provider once, in the new order. Only the provider and the two
+	// switches count.
+	Routes        []*Route `protobuf:"bytes,2,rep,name=routes,proto3" json:"routes,omitempty"`
+	AdminId       string   `protobuf:"bytes,3,opt,name=admin_id,json=adminId,proto3" json:"admin_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRoutesRequest) Reset() {
+	*x = UpdateRoutesRequest{}
+	mi := &file_provider_v1_provider_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRoutesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRoutesRequest) ProtoMessage() {}
+
+func (x *UpdateRoutesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRoutesRequest.ProtoReflect.Descriptor instead.
+func (*UpdateRoutesRequest) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UpdateRoutesRequest) GetMethod() v1.Method {
+	if x != nil {
+		return x.Method
+	}
+	return v1.Method(0)
+}
+
+func (x *UpdateRoutesRequest) GetRoutes() []*Route {
+	if x != nil {
+		return x.Routes
+	}
+	return nil
+}
+
+func (x *UpdateRoutesRequest) GetAdminId() string {
+	if x != nil {
+		return x.AdminId
+	}
+	return ""
+}
+
+type UpdateRoutesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Routes        []*Route               `protobuf:"bytes,1,rep,name=routes,proto3" json:"routes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateRoutesResponse) Reset() {
+	*x = UpdateRoutesResponse{}
+	mi := &file_provider_v1_provider_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateRoutesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateRoutesResponse) ProtoMessage() {}
+
+func (x *UpdateRoutesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_provider_v1_provider_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateRoutesResponse.ProtoReflect.Descriptor instead.
+func (*UpdateRoutesResponse) Descriptor() ([]byte, []int) {
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UpdateRoutesResponse) GetRoutes() []*Route {
+	if x != nil {
+		return x.Routes
+	}
+	return nil
+}
+
 type SelectProviderRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Method v1.Method              `protobuf:"varint,1,opt,name=method,proto3,enum=common.v1.Method" json:"method,omitempty"`
@@ -203,7 +469,7 @@ type SelectProviderRequest struct {
 
 func (x *SelectProviderRequest) Reset() {
 	*x = SelectProviderRequest{}
-	mi := &file_provider_v1_provider_proto_msgTypes[0]
+	mi := &file_provider_v1_provider_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -215,7 +481,7 @@ func (x *SelectProviderRequest) String() string {
 func (*SelectProviderRequest) ProtoMessage() {}
 
 func (x *SelectProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[0]
+	mi := &file_provider_v1_provider_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -228,7 +494,7 @@ func (x *SelectProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectProviderRequest.ProtoReflect.Descriptor instead.
 func (*SelectProviderRequest) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{0}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SelectProviderRequest) GetMethod() v1.Method {
@@ -254,7 +520,7 @@ type SelectProviderResponse struct {
 
 func (x *SelectProviderResponse) Reset() {
 	*x = SelectProviderResponse{}
-	mi := &file_provider_v1_provider_proto_msgTypes[1]
+	mi := &file_provider_v1_provider_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -266,7 +532,7 @@ func (x *SelectProviderResponse) String() string {
 func (*SelectProviderResponse) ProtoMessage() {}
 
 func (x *SelectProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[1]
+	mi := &file_provider_v1_provider_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -279,7 +545,7 @@ func (x *SelectProviderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectProviderResponse.ProtoReflect.Descriptor instead.
 func (*SelectProviderResponse) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{1}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SelectProviderResponse) GetProvider() v1.Provider {
@@ -310,7 +576,7 @@ type CreateTransactionRequest struct {
 
 func (x *CreateTransactionRequest) Reset() {
 	*x = CreateTransactionRequest{}
-	mi := &file_provider_v1_provider_proto_msgTypes[2]
+	mi := &file_provider_v1_provider_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -322,7 +588,7 @@ func (x *CreateTransactionRequest) String() string {
 func (*CreateTransactionRequest) ProtoMessage() {}
 
 func (x *CreateTransactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[2]
+	mi := &file_provider_v1_provider_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -335,7 +601,7 @@ func (x *CreateTransactionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTransactionRequest.ProtoReflect.Descriptor instead.
 func (*CreateTransactionRequest) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{2}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CreateTransactionRequest) GetProvider() v1.Provider {
@@ -407,7 +673,7 @@ type CreateTransactionResponse struct {
 
 func (x *CreateTransactionResponse) Reset() {
 	*x = CreateTransactionResponse{}
-	mi := &file_provider_v1_provider_proto_msgTypes[3]
+	mi := &file_provider_v1_provider_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -419,7 +685,7 @@ func (x *CreateTransactionResponse) String() string {
 func (*CreateTransactionResponse) ProtoMessage() {}
 
 func (x *CreateTransactionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[3]
+	mi := &file_provider_v1_provider_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -432,7 +698,7 @@ func (x *CreateTransactionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTransactionResponse.ProtoReflect.Descriptor instead.
 func (*CreateTransactionResponse) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{3}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateTransactionResponse) GetOutcome() Outcome {
@@ -472,7 +738,7 @@ type Transaction struct {
 
 func (x *Transaction) Reset() {
 	*x = Transaction{}
-	mi := &file_provider_v1_provider_proto_msgTypes[4]
+	mi := &file_provider_v1_provider_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -484,7 +750,7 @@ func (x *Transaction) String() string {
 func (*Transaction) ProtoMessage() {}
 
 func (x *Transaction) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[4]
+	mi := &file_provider_v1_provider_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -497,7 +763,7 @@ func (x *Transaction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transaction.ProtoReflect.Descriptor instead.
 func (*Transaction) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{4}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Transaction) GetProviderTransactionId() string {
@@ -556,7 +822,7 @@ type FindTransactionsRequest struct {
 
 func (x *FindTransactionsRequest) Reset() {
 	*x = FindTransactionsRequest{}
-	mi := &file_provider_v1_provider_proto_msgTypes[5]
+	mi := &file_provider_v1_provider_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +834,7 @@ func (x *FindTransactionsRequest) String() string {
 func (*FindTransactionsRequest) ProtoMessage() {}
 
 func (x *FindTransactionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[5]
+	mi := &file_provider_v1_provider_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +847,7 @@ func (x *FindTransactionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindTransactionsRequest.ProtoReflect.Descriptor instead.
 func (*FindTransactionsRequest) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{5}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *FindTransactionsRequest) GetProvider() v1.Provider {
@@ -622,7 +888,7 @@ type FindTransactionsResponse struct {
 
 func (x *FindTransactionsResponse) Reset() {
 	*x = FindTransactionsResponse{}
-	mi := &file_provider_v1_provider_proto_msgTypes[6]
+	mi := &file_provider_v1_provider_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -634,7 +900,7 @@ func (x *FindTransactionsResponse) String() string {
 func (*FindTransactionsResponse) ProtoMessage() {}
 
 func (x *FindTransactionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[6]
+	mi := &file_provider_v1_provider_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -647,7 +913,7 @@ func (x *FindTransactionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindTransactionsResponse.ProtoReflect.Descriptor instead.
 func (*FindTransactionsResponse) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{6}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *FindTransactionsResponse) GetTransactions() []*Transaction {
@@ -670,7 +936,7 @@ type FindRefundsRequest struct {
 
 func (x *FindRefundsRequest) Reset() {
 	*x = FindRefundsRequest{}
-	mi := &file_provider_v1_provider_proto_msgTypes[7]
+	mi := &file_provider_v1_provider_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -682,7 +948,7 @@ func (x *FindRefundsRequest) String() string {
 func (*FindRefundsRequest) ProtoMessage() {}
 
 func (x *FindRefundsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[7]
+	mi := &file_provider_v1_provider_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -695,7 +961,7 @@ func (x *FindRefundsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindRefundsRequest.ProtoReflect.Descriptor instead.
 func (*FindRefundsRequest) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{7}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *FindRefundsRequest) GetProvider() v1.Provider {
@@ -731,13 +997,15 @@ type FindRefundsResponse struct {
 	// What CreateRefund needs. Empty while the provider has not told it yet.
 	ProviderPaymentId string    `protobuf:"bytes,1,opt,name=provider_payment_id,json=providerPaymentId,proto3" json:"provider_payment_id,omitempty"`
 	Refunds           []*Refund `protobuf:"bytes,2,rep,name=refunds,proto3" json:"refunds,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// An admin switched new refunds off. The ones in the list still go on.
+	NewRefundsOff bool `protobuf:"varint,3,opt,name=new_refunds_off,json=newRefundsOff,proto3" json:"new_refunds_off,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FindRefundsResponse) Reset() {
 	*x = FindRefundsResponse{}
-	mi := &file_provider_v1_provider_proto_msgTypes[8]
+	mi := &file_provider_v1_provider_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -749,7 +1017,7 @@ func (x *FindRefundsResponse) String() string {
 func (*FindRefundsResponse) ProtoMessage() {}
 
 func (x *FindRefundsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[8]
+	mi := &file_provider_v1_provider_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -762,7 +1030,7 @@ func (x *FindRefundsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindRefundsResponse.ProtoReflect.Descriptor instead.
 func (*FindRefundsResponse) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{8}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *FindRefundsResponse) GetProviderPaymentId() string {
@@ -777,6 +1045,13 @@ func (x *FindRefundsResponse) GetRefunds() []*Refund {
 		return x.Refunds
 	}
 	return nil
+}
+
+func (x *FindRefundsResponse) GetNewRefundsOff() bool {
+	if x != nil {
+		return x.NewRefundsOff
+	}
+	return false
 }
 
 type CreateRefundRequest struct {
@@ -796,7 +1071,7 @@ type CreateRefundRequest struct {
 
 func (x *CreateRefundRequest) Reset() {
 	*x = CreateRefundRequest{}
-	mi := &file_provider_v1_provider_proto_msgTypes[9]
+	mi := &file_provider_v1_provider_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -808,7 +1083,7 @@ func (x *CreateRefundRequest) String() string {
 func (*CreateRefundRequest) ProtoMessage() {}
 
 func (x *CreateRefundRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[9]
+	mi := &file_provider_v1_provider_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -821,7 +1096,7 @@ func (x *CreateRefundRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRefundRequest.ProtoReflect.Descriptor instead.
 func (*CreateRefundRequest) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{9}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *CreateRefundRequest) GetProvider() v1.Provider {
@@ -881,7 +1156,7 @@ type CreateRefundResponse struct {
 
 func (x *CreateRefundResponse) Reset() {
 	*x = CreateRefundResponse{}
-	mi := &file_provider_v1_provider_proto_msgTypes[10]
+	mi := &file_provider_v1_provider_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -893,7 +1168,7 @@ func (x *CreateRefundResponse) String() string {
 func (*CreateRefundResponse) ProtoMessage() {}
 
 func (x *CreateRefundResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[10]
+	mi := &file_provider_v1_provider_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -906,7 +1181,7 @@ func (x *CreateRefundResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRefundResponse.ProtoReflect.Descriptor instead.
 func (*CreateRefundResponse) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{10}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *CreateRefundResponse) GetOutcome() Outcome {
@@ -942,7 +1217,7 @@ type Refund struct {
 
 func (x *Refund) Reset() {
 	*x = Refund{}
-	mi := &file_provider_v1_provider_proto_msgTypes[11]
+	mi := &file_provider_v1_provider_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -954,7 +1229,7 @@ func (x *Refund) String() string {
 func (*Refund) ProtoMessage() {}
 
 func (x *Refund) ProtoReflect() protoreflect.Message {
-	mi := &file_provider_v1_provider_proto_msgTypes[11]
+	mi := &file_provider_v1_provider_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -967,7 +1242,7 @@ func (x *Refund) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Refund.ProtoReflect.Descriptor instead.
 func (*Refund) Descriptor() ([]byte, []int) {
-	return file_provider_v1_provider_proto_rawDescGZIP(), []int{11}
+	return file_provider_v1_provider_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Refund) GetProviderRefundId() string {
@@ -1002,7 +1277,22 @@ var File_provider_v1_provider_proto protoreflect.FileDescriptor
 
 const file_provider_v1_provider_proto_rawDesc = "" +
 	"\n" +
-	"\x1aprovider/v1/provider.proto\x12\vprovider.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"q\n" +
+	"\x1aprovider/v1/provider.proto\x12\vprovider.v1\x1a\x16common/v1/common.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x01\n" +
+	"\x05Route\x12)\n" +
+	"\x06method\x18\x01 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12/\n" +
+	"\bprovider\x18\x02 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12\x1a\n" +
+	"\bpayments\x18\x03 \x01(\bR\bpayments\x12\x18\n" +
+	"\arefunds\x18\x04 \x01(\bR\arefunds\x12'\n" +
+	"\x0fhas_credentials\x18\x05 \x01(\bR\x0ehasCredentials\"\x13\n" +
+	"\x11ListRoutesRequest\"@\n" +
+	"\x12ListRoutesResponse\x12*\n" +
+	"\x06routes\x18\x01 \x03(\v2\x12.provider.v1.RouteR\x06routes\"\x87\x01\n" +
+	"\x13UpdateRoutesRequest\x12)\n" +
+	"\x06method\x18\x01 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12*\n" +
+	"\x06routes\x18\x02 \x03(\v2\x12.provider.v1.RouteR\x06routes\x12\x19\n" +
+	"\badmin_id\x18\x03 \x01(\tR\aadminId\"B\n" +
+	"\x14UpdateRoutesResponse\x12*\n" +
+	"\x06routes\x18\x01 \x03(\v2\x12.provider.v1.RouteR\x06routes\"q\n" +
 	"\x15SelectProviderRequest\x12)\n" +
 	"\x06method\x18\x01 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12-\n" +
 	"\aexclude\x18\x02 \x03(\x0e2\x13.common.v1.ProviderR\aexclude\"I\n" +
@@ -1044,10 +1334,11 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
 	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12!\n" +
 	"\freference_id\x18\x03 \x01(\tR\vreferenceId\x126\n" +
-	"\x17provider_transaction_id\x18\x04 \x01(\tR\x15providerTransactionId\"t\n" +
+	"\x17provider_transaction_id\x18\x04 \x01(\tR\x15providerTransactionId\"\x9c\x01\n" +
 	"\x13FindRefundsResponse\x12.\n" +
 	"\x13provider_payment_id\x18\x01 \x01(\tR\x11providerPaymentId\x12-\n" +
-	"\arefunds\x18\x02 \x03(\v2\x13.provider.v1.RefundR\arefunds\"\x86\x02\n" +
+	"\arefunds\x18\x02 \x03(\v2\x13.provider.v1.RefundR\arefunds\x12&\n" +
+	"\x0fnew_refunds_off\x18\x03 \x01(\bR\rnewRefundsOff\"\x86\x02\n" +
 	"\x13CreateRefundRequest\x12/\n" +
 	"\bprovider\x18\x01 \x01(\x0e2\x13.common.v1.ProviderR\bprovider\x12)\n" +
 	"\x06method\x18\x02 \x01(\x0e2\x11.common.v1.MethodR\x06method\x12.\n" +
@@ -1082,13 +1373,16 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\x19REFUND_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15REFUND_STATUS_PENDING\x10\x01\x12\x1b\n" +
 	"\x17REFUND_STATUS_SUCCEEDED\x10\x02\x12\x18\n" +
-	"\x14REFUND_STATUS_FAILED\x10\x032\xd8\x03\n" +
+	"\x14REFUND_STATUS_FAILED\x10\x032\xfc\x04\n" +
 	"\x0fProviderService\x12Y\n" +
 	"\x0eSelectProvider\x12\".provider.v1.SelectProviderRequest\x1a#.provider.v1.SelectProviderResponse\x12b\n" +
 	"\x11CreateTransaction\x12%.provider.v1.CreateTransactionRequest\x1a&.provider.v1.CreateTransactionResponse\x12_\n" +
 	"\x10FindTransactions\x12$.provider.v1.FindTransactionsRequest\x1a%.provider.v1.FindTransactionsResponse\x12P\n" +
 	"\vFindRefunds\x12\x1f.provider.v1.FindRefundsRequest\x1a .provider.v1.FindRefundsResponse\x12S\n" +
-	"\fCreateRefund\x12 .provider.v1.CreateRefundRequest\x1a!.provider.v1.CreateRefundResponseBAZ?github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1b\x06proto3"
+	"\fCreateRefund\x12 .provider.v1.CreateRefundRequest\x1a!.provider.v1.CreateRefundResponse\x12M\n" +
+	"\n" +
+	"ListRoutes\x12\x1e.provider.v1.ListRoutesRequest\x1a\x1f.provider.v1.ListRoutesResponse\x12S\n" +
+	"\fUpdateRoutes\x12 .provider.v1.UpdateRoutesRequest\x1a!.provider.v1.UpdateRoutesResponseBAZ?github.com/shoelfikar/payment-shared/gen/provider/v1;providerv1b\x06proto3"
 
 var (
 	file_provider_v1_provider_proto_rawDescOnce sync.Once
@@ -1103,67 +1397,82 @@ func file_provider_v1_provider_proto_rawDescGZIP() []byte {
 }
 
 var file_provider_v1_provider_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_provider_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_provider_v1_provider_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_provider_v1_provider_proto_goTypes = []any{
 	(Outcome)(0),                      // 0: provider.v1.Outcome
 	(TransactionStatus)(0),            // 1: provider.v1.TransactionStatus
 	(RefundStatus)(0),                 // 2: provider.v1.RefundStatus
-	(*SelectProviderRequest)(nil),     // 3: provider.v1.SelectProviderRequest
-	(*SelectProviderResponse)(nil),    // 4: provider.v1.SelectProviderResponse
-	(*CreateTransactionRequest)(nil),  // 5: provider.v1.CreateTransactionRequest
-	(*CreateTransactionResponse)(nil), // 6: provider.v1.CreateTransactionResponse
-	(*Transaction)(nil),               // 7: provider.v1.Transaction
-	(*FindTransactionsRequest)(nil),   // 8: provider.v1.FindTransactionsRequest
-	(*FindTransactionsResponse)(nil),  // 9: provider.v1.FindTransactionsResponse
-	(*FindRefundsRequest)(nil),        // 10: provider.v1.FindRefundsRequest
-	(*FindRefundsResponse)(nil),       // 11: provider.v1.FindRefundsResponse
-	(*CreateRefundRequest)(nil),       // 12: provider.v1.CreateRefundRequest
-	(*CreateRefundResponse)(nil),      // 13: provider.v1.CreateRefundResponse
-	(*Refund)(nil),                    // 14: provider.v1.Refund
-	(v1.Method)(0),                    // 15: common.v1.Method
-	(v1.Provider)(0),                  // 16: common.v1.Provider
-	(*timestamppb.Timestamp)(nil),     // 17: google.protobuf.Timestamp
-	(*v1.Instruction)(nil),            // 18: common.v1.Instruction
+	(*Route)(nil),                     // 3: provider.v1.Route
+	(*ListRoutesRequest)(nil),         // 4: provider.v1.ListRoutesRequest
+	(*ListRoutesResponse)(nil),        // 5: provider.v1.ListRoutesResponse
+	(*UpdateRoutesRequest)(nil),       // 6: provider.v1.UpdateRoutesRequest
+	(*UpdateRoutesResponse)(nil),      // 7: provider.v1.UpdateRoutesResponse
+	(*SelectProviderRequest)(nil),     // 8: provider.v1.SelectProviderRequest
+	(*SelectProviderResponse)(nil),    // 9: provider.v1.SelectProviderResponse
+	(*CreateTransactionRequest)(nil),  // 10: provider.v1.CreateTransactionRequest
+	(*CreateTransactionResponse)(nil), // 11: provider.v1.CreateTransactionResponse
+	(*Transaction)(nil),               // 12: provider.v1.Transaction
+	(*FindTransactionsRequest)(nil),   // 13: provider.v1.FindTransactionsRequest
+	(*FindTransactionsResponse)(nil),  // 14: provider.v1.FindTransactionsResponse
+	(*FindRefundsRequest)(nil),        // 15: provider.v1.FindRefundsRequest
+	(*FindRefundsResponse)(nil),       // 16: provider.v1.FindRefundsResponse
+	(*CreateRefundRequest)(nil),       // 17: provider.v1.CreateRefundRequest
+	(*CreateRefundResponse)(nil),      // 18: provider.v1.CreateRefundResponse
+	(*Refund)(nil),                    // 19: provider.v1.Refund
+	(v1.Method)(0),                    // 20: common.v1.Method
+	(v1.Provider)(0),                  // 21: common.v1.Provider
+	(*timestamppb.Timestamp)(nil),     // 22: google.protobuf.Timestamp
+	(*v1.Instruction)(nil),            // 23: common.v1.Instruction
 }
 var file_provider_v1_provider_proto_depIdxs = []int32{
-	15, // 0: provider.v1.SelectProviderRequest.method:type_name -> common.v1.Method
-	16, // 1: provider.v1.SelectProviderRequest.exclude:type_name -> common.v1.Provider
-	16, // 2: provider.v1.SelectProviderResponse.provider:type_name -> common.v1.Provider
-	16, // 3: provider.v1.CreateTransactionRequest.provider:type_name -> common.v1.Provider
-	15, // 4: provider.v1.CreateTransactionRequest.method:type_name -> common.v1.Method
-	17, // 5: provider.v1.CreateTransactionRequest.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: provider.v1.CreateTransactionResponse.outcome:type_name -> provider.v1.Outcome
-	7,  // 7: provider.v1.CreateTransactionResponse.transaction:type_name -> provider.v1.Transaction
-	1,  // 8: provider.v1.Transaction.status:type_name -> provider.v1.TransactionStatus
-	18, // 9: provider.v1.Transaction.instruction:type_name -> common.v1.Instruction
-	17, // 10: provider.v1.Transaction.expires_at:type_name -> google.protobuf.Timestamp
-	17, // 11: provider.v1.Transaction.paid_at:type_name -> google.protobuf.Timestamp
-	16, // 12: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
-	15, // 13: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
-	7,  // 14: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
-	16, // 15: provider.v1.FindRefundsRequest.provider:type_name -> common.v1.Provider
-	15, // 16: provider.v1.FindRefundsRequest.method:type_name -> common.v1.Method
-	14, // 17: provider.v1.FindRefundsResponse.refunds:type_name -> provider.v1.Refund
-	16, // 18: provider.v1.CreateRefundRequest.provider:type_name -> common.v1.Provider
-	15, // 19: provider.v1.CreateRefundRequest.method:type_name -> common.v1.Method
-	0,  // 20: provider.v1.CreateRefundResponse.outcome:type_name -> provider.v1.Outcome
-	14, // 21: provider.v1.CreateRefundResponse.refund:type_name -> provider.v1.Refund
-	2,  // 22: provider.v1.Refund.status:type_name -> provider.v1.RefundStatus
-	3,  // 23: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
-	5,  // 24: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
-	8,  // 25: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
-	10, // 26: provider.v1.ProviderService.FindRefunds:input_type -> provider.v1.FindRefundsRequest
-	12, // 27: provider.v1.ProviderService.CreateRefund:input_type -> provider.v1.CreateRefundRequest
-	4,  // 28: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
-	6,  // 29: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
-	9,  // 30: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
-	11, // 31: provider.v1.ProviderService.FindRefunds:output_type -> provider.v1.FindRefundsResponse
-	13, // 32: provider.v1.ProviderService.CreateRefund:output_type -> provider.v1.CreateRefundResponse
-	28, // [28:33] is the sub-list for method output_type
-	23, // [23:28] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	20, // 0: provider.v1.Route.method:type_name -> common.v1.Method
+	21, // 1: provider.v1.Route.provider:type_name -> common.v1.Provider
+	3,  // 2: provider.v1.ListRoutesResponse.routes:type_name -> provider.v1.Route
+	20, // 3: provider.v1.UpdateRoutesRequest.method:type_name -> common.v1.Method
+	3,  // 4: provider.v1.UpdateRoutesRequest.routes:type_name -> provider.v1.Route
+	3,  // 5: provider.v1.UpdateRoutesResponse.routes:type_name -> provider.v1.Route
+	20, // 6: provider.v1.SelectProviderRequest.method:type_name -> common.v1.Method
+	21, // 7: provider.v1.SelectProviderRequest.exclude:type_name -> common.v1.Provider
+	21, // 8: provider.v1.SelectProviderResponse.provider:type_name -> common.v1.Provider
+	21, // 9: provider.v1.CreateTransactionRequest.provider:type_name -> common.v1.Provider
+	20, // 10: provider.v1.CreateTransactionRequest.method:type_name -> common.v1.Method
+	22, // 11: provider.v1.CreateTransactionRequest.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 12: provider.v1.CreateTransactionResponse.outcome:type_name -> provider.v1.Outcome
+	12, // 13: provider.v1.CreateTransactionResponse.transaction:type_name -> provider.v1.Transaction
+	1,  // 14: provider.v1.Transaction.status:type_name -> provider.v1.TransactionStatus
+	23, // 15: provider.v1.Transaction.instruction:type_name -> common.v1.Instruction
+	22, // 16: provider.v1.Transaction.expires_at:type_name -> google.protobuf.Timestamp
+	22, // 17: provider.v1.Transaction.paid_at:type_name -> google.protobuf.Timestamp
+	21, // 18: provider.v1.FindTransactionsRequest.provider:type_name -> common.v1.Provider
+	20, // 19: provider.v1.FindTransactionsRequest.method:type_name -> common.v1.Method
+	12, // 20: provider.v1.FindTransactionsResponse.transactions:type_name -> provider.v1.Transaction
+	21, // 21: provider.v1.FindRefundsRequest.provider:type_name -> common.v1.Provider
+	20, // 22: provider.v1.FindRefundsRequest.method:type_name -> common.v1.Method
+	19, // 23: provider.v1.FindRefundsResponse.refunds:type_name -> provider.v1.Refund
+	21, // 24: provider.v1.CreateRefundRequest.provider:type_name -> common.v1.Provider
+	20, // 25: provider.v1.CreateRefundRequest.method:type_name -> common.v1.Method
+	0,  // 26: provider.v1.CreateRefundResponse.outcome:type_name -> provider.v1.Outcome
+	19, // 27: provider.v1.CreateRefundResponse.refund:type_name -> provider.v1.Refund
+	2,  // 28: provider.v1.Refund.status:type_name -> provider.v1.RefundStatus
+	8,  // 29: provider.v1.ProviderService.SelectProvider:input_type -> provider.v1.SelectProviderRequest
+	10, // 30: provider.v1.ProviderService.CreateTransaction:input_type -> provider.v1.CreateTransactionRequest
+	13, // 31: provider.v1.ProviderService.FindTransactions:input_type -> provider.v1.FindTransactionsRequest
+	15, // 32: provider.v1.ProviderService.FindRefunds:input_type -> provider.v1.FindRefundsRequest
+	17, // 33: provider.v1.ProviderService.CreateRefund:input_type -> provider.v1.CreateRefundRequest
+	4,  // 34: provider.v1.ProviderService.ListRoutes:input_type -> provider.v1.ListRoutesRequest
+	6,  // 35: provider.v1.ProviderService.UpdateRoutes:input_type -> provider.v1.UpdateRoutesRequest
+	9,  // 36: provider.v1.ProviderService.SelectProvider:output_type -> provider.v1.SelectProviderResponse
+	11, // 37: provider.v1.ProviderService.CreateTransaction:output_type -> provider.v1.CreateTransactionResponse
+	14, // 38: provider.v1.ProviderService.FindTransactions:output_type -> provider.v1.FindTransactionsResponse
+	16, // 39: provider.v1.ProviderService.FindRefunds:output_type -> provider.v1.FindRefundsResponse
+	18, // 40: provider.v1.ProviderService.CreateRefund:output_type -> provider.v1.CreateRefundResponse
+	5,  // 41: provider.v1.ProviderService.ListRoutes:output_type -> provider.v1.ListRoutesResponse
+	7,  // 42: provider.v1.ProviderService.UpdateRoutes:output_type -> provider.v1.UpdateRoutesResponse
+	36, // [36:43] is the sub-list for method output_type
+	29, // [29:36] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_provider_v1_provider_proto_init() }
@@ -1177,7 +1486,7 @@ func file_provider_v1_provider_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_provider_v1_provider_proto_rawDesc), len(file_provider_v1_provider_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   12,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
