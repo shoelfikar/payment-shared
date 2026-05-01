@@ -44,6 +44,10 @@ service ProviderService {
   // count for new attempts and new refunds. FAILED_PRECONDITION means that
   // something is switched on that cannot work, and then nothing changes.
   rpc UpdateRoutes(UpdateRoutesRequest) returns (UpdateRoutesResponse);
+
+  // ListAuditLogs returns who changed the settings and the credentials, the
+  // newest first, 50 at a time.
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse);
 }
 
 // Route is a provider that can take a method.
@@ -74,6 +78,58 @@ message UpdateRoutesRequest {
 
 message UpdateRoutesResponse {
   repeated Route routes = 1;
+}
+
+message ListAuditLogsRequest {
+  // The last ID of the page before. Empty for the first page.
+  string after_id = 1;
+}
+
+message ListAuditLogsResponse {
+  repeated AuditLog audit_logs = 1;
+  // There are older ones.
+  bool more = 2;
+}
+
+message AuditLog {
+  string id = 1;
+  google.protobuf.Timestamp created_at = 2;
+  // Empty for a change that was made on the server, with .env.
+  string admin_id = 3;
+  oneof change {
+    RoutesChange routes = 4;
+    CredentialsChange credentials = 5;
+  }
+}
+
+// RoutesChange has every provider of one method before and after the change.
+// has_credentials is not set.
+message RoutesChange {
+  common.v1.Method method = 1;
+  repeated Route old = 2;
+  repeated Route new = 3;
+}
+
+// CredentialsChange never has a value, also not a part of one.
+message CredentialsChange {
+  common.v1.Provider provider = 1;
+  // By name, such as DOKU_SECRET_KEY. Those that stayed the same are here too.
+  repeated CredentialChange credentials = 2;
+}
+
+message CredentialChange {
+  string name = 1;
+  CredentialAction action = 2;
+}
+
+enum CredentialAction {
+  CREDENTIAL_ACTION_UNSPECIFIED = 0;
+  CREDENTIAL_ACTION_ADDED = 1;
+  CREDENTIAL_ACTION_REPLACED = 2;
+  CREDENTIAL_ACTION_REMOVED = 3;
+  CREDENTIAL_ACTION_KEPT = 4;
+  // The old ones could not be read, because their key is lost.
+  CREDENTIAL_ACTION_STORED = 5;
 }
 
 message SelectProviderRequest {
