@@ -265,6 +265,8 @@ message Refund {
   string provider_code = 8;
   // Set if an admin ended the refund.
   RefundDecision decision = 9;
+  // The admin who asked for the refund. Empty if the merchant did.
+  string admin_id = 10;
 }
 
 message RefundDecision {

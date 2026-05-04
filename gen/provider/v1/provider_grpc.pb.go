@@ -26,6 +26,7 @@ const (
 	ProviderService_CreateRefund_FullMethodName      = "/provider.v1.ProviderService/CreateRefund"
 	ProviderService_ListRoutes_FullMethodName        = "/provider.v1.ProviderService/ListRoutes"
 	ProviderService_UpdateRoutes_FullMethodName      = "/provider.v1.ProviderService/UpdateRoutes"
+	ProviderService_ListAuditLogs_FullMethodName     = "/provider.v1.ProviderService/ListAuditLogs"
 )
 
 // ProviderServiceClient is the client API for ProviderService service.
@@ -63,6 +64,9 @@ type ProviderServiceClient interface {
 	// count for new attempts and new refunds. FAILED_PRECONDITION means that
 	// something is switched on that cannot work, and then nothing changes.
 	UpdateRoutes(ctx context.Context, in *UpdateRoutesRequest, opts ...grpc.CallOption) (*UpdateRoutesResponse, error)
+	// ListAuditLogs returns who changed the settings and the credentials, the
+	// newest first, 50 at a time.
+	ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error)
 }
 
 type providerServiceClient struct {
@@ -143,6 +147,16 @@ func (c *providerServiceClient) UpdateRoutes(ctx context.Context, in *UpdateRout
 	return out, nil
 }
 
+func (c *providerServiceClient) ListAuditLogs(ctx context.Context, in *ListAuditLogsRequest, opts ...grpc.CallOption) (*ListAuditLogsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListAuditLogsResponse)
+	err := c.cc.Invoke(ctx, ProviderService_ListAuditLogs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ProviderServiceServer is the server API for ProviderService service.
 // All implementations must embed UnimplementedProviderServiceServer
 // for forward compatibility.
@@ -178,6 +192,9 @@ type ProviderServiceServer interface {
 	// count for new attempts and new refunds. FAILED_PRECONDITION means that
 	// something is switched on that cannot work, and then nothing changes.
 	UpdateRoutes(context.Context, *UpdateRoutesRequest) (*UpdateRoutesResponse, error)
+	// ListAuditLogs returns who changed the settings and the credentials, the
+	// newest first, 50 at a time.
+	ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error)
 	mustEmbedUnimplementedProviderServiceServer()
 }
 
@@ -208,6 +225,9 @@ func (UnimplementedProviderServiceServer) ListRoutes(context.Context, *ListRoute
 }
 func (UnimplementedProviderServiceServer) UpdateRoutes(context.Context, *UpdateRoutesRequest) (*UpdateRoutesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateRoutes not implemented")
+}
+func (UnimplementedProviderServiceServer) ListAuditLogs(context.Context, *ListAuditLogsRequest) (*ListAuditLogsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAuditLogs not implemented")
 }
 func (UnimplementedProviderServiceServer) mustEmbedUnimplementedProviderServiceServer() {}
 func (UnimplementedProviderServiceServer) testEmbeddedByValue()                         {}
@@ -356,6 +376,24 @@ func _ProviderService_UpdateRoutes_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ProviderService_ListAuditLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAuditLogsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ProviderServiceServer).ListAuditLogs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ProviderService_ListAuditLogs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ProviderServiceServer).ListAuditLogs(ctx, req.(*ListAuditLogsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ProviderService_ServiceDesc is the grpc.ServiceDesc for ProviderService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -390,6 +428,10 @@ var ProviderService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateRoutes",
 			Handler:    _ProviderService_UpdateRoutes_Handler,
+		},
+		{
+			MethodName: "ListAuditLogs",
+			Handler:    _ProviderService_ListAuditLogs_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -1890,7 +1890,9 @@ type Refund struct {
 	// The code of a refusal, or of an answer that was not clear.
 	ProviderCode string `protobuf:"bytes,8,opt,name=provider_code,json=providerCode,proto3" json:"provider_code,omitempty"`
 	// Set if an admin ended the refund.
-	Decision      *RefundDecision `protobuf:"bytes,9,opt,name=decision,proto3" json:"decision,omitempty"`
+	Decision *RefundDecision `protobuf:"bytes,9,opt,name=decision,proto3" json:"decision,omitempty"`
+	// The admin who asked for the refund. Empty if the merchant did.
+	AdminId       string `protobuf:"bytes,10,opt,name=admin_id,json=adminId,proto3" json:"admin_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1986,6 +1988,13 @@ func (x *Refund) GetDecision() *RefundDecision {
 		return x.Decision
 	}
 	return nil
+}
+
+func (x *Refund) GetAdminId() string {
+	if x != nil {
+		return x.AdminId
+	}
+	return ""
 }
 
 type RefundDecision struct {
@@ -2358,7 +2367,7 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	" \x01(\tR\x15providerTransactionId\x129\n" +
 	"\n" +
 	"unknown_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tunknownAt\x12%\n" +
-	"\x0erefundable_idr\x18\f \x01(\x03R\rrefundableIdr\"\xf1\x02\n" +
+	"\x0erefundable_idr\x18\f \x01(\x03R\rrefundableIdr\"\x8c\x03\n" +
 	"\x06Refund\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -2371,7 +2380,9 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\freference_id\x18\x06 \x01(\tR\vreferenceId\x12,\n" +
 	"\x12provider_refund_id\x18\a \x01(\tR\x10providerRefundId\x12#\n" +
 	"\rprovider_code\x18\b \x01(\tR\fproviderCode\x126\n" +
-	"\bdecision\x18\t \x01(\v2\x1a.payment.v1.RefundDecisionR\bdecision\"\xac\x01\n" +
+	"\bdecision\x18\t \x01(\v2\x1a.payment.v1.RefundDecisionR\bdecision\x12\x19\n" +
+	"\badmin_id\x18\n" +
+	" \x01(\tR\aadminId\"\xac\x01\n" +
 	"\x0eRefundDecision\x12\x19\n" +
 	"\badmin_id\x18\x01 \x01(\tR\aadminId\x120\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x18.payment.v1.RefundStatusR\x06status\x12\x12\n" +
