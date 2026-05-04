@@ -147,6 +147,9 @@ const (
 	NotCreatedReason_NOT_CREATED_REASON_NOT_SENT    NotCreatedReason = 1
 	NotCreatedReason_NOT_CREATED_REASON_REJECTED    NotCreatedReason = 2
 	NotCreatedReason_NOT_CREATED_REASON_NOT_FOUND   NotCreatedReason = 3
+	// The provider takes no requests from us right now. After this and NOT_SENT,
+	// another provider may get the payment.
+	NotCreatedReason_NOT_CREATED_REASON_UNAVAILABLE NotCreatedReason = 4
 )
 
 // Enum value maps for NotCreatedReason.
@@ -156,12 +159,14 @@ var (
 		1: "NOT_CREATED_REASON_NOT_SENT",
 		2: "NOT_CREATED_REASON_REJECTED",
 		3: "NOT_CREATED_REASON_NOT_FOUND",
+		4: "NOT_CREATED_REASON_UNAVAILABLE",
 	}
 	NotCreatedReason_value = map[string]int32{
 		"NOT_CREATED_REASON_UNSPECIFIED": 0,
 		"NOT_CREATED_REASON_NOT_SENT":    1,
 		"NOT_CREATED_REASON_REJECTED":    2,
 		"NOT_CREATED_REASON_NOT_FOUND":   3,
+		"NOT_CREATED_REASON_UNAVAILABLE": 4,
 	}
 )
 
@@ -2425,12 +2430,13 @@ const file_payment_v1_payment_proto_rawDesc = "" +
 	"\x13ATTEMPT_STATUS_PAID\x10\x04\x12\x19\n" +
 	"\x15ATTEMPT_STATUS_FAILED\x10\x05\x12\x1a\n" +
 	"\x16ATTEMPT_STATUS_EXPIRED\x10\x06\x12\x1e\n" +
-	"\x1aATTEMPT_STATUS_NOT_CREATED\x10\a*\x9a\x01\n" +
+	"\x1aATTEMPT_STATUS_NOT_CREATED\x10\a*\xbe\x01\n" +
 	"\x10NotCreatedReason\x12\"\n" +
 	"\x1eNOT_CREATED_REASON_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bNOT_CREATED_REASON_NOT_SENT\x10\x01\x12\x1f\n" +
 	"\x1bNOT_CREATED_REASON_REJECTED\x10\x02\x12 \n" +
-	"\x1cNOT_CREATED_REASON_NOT_FOUND\x10\x03*\xd5\x01\n" +
+	"\x1cNOT_CREATED_REASON_NOT_FOUND\x10\x03\x12\"\n" +
+	"\x1eNOT_CREATED_REASON_UNAVAILABLE\x10\x04*\xd5\x01\n" +
 	"\fRefundStatus\x12\x1d\n" +
 	"\x19REFUND_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15REFUND_STATUS_SENDING\x10\x01\x12\x19\n" +
