@@ -95,6 +95,9 @@ const (
 	Outcome_OUTCOME_REJECTED Outcome = 3
 	// Everything else. The transaction may exist.
 	Outcome_OUTCOME_AMBIGUOUS Outcome = 4
+	// The provider refused the request because of our access to it or too many
+	// requests, so another provider may still take it. Only for a create.
+	Outcome_OUTCOME_UNAVAILABLE Outcome = 5
 )
 
 // Enum value maps for Outcome.
@@ -105,6 +108,7 @@ var (
 		2: "OUTCOME_NOT_SENT",
 		3: "OUTCOME_REJECTED",
 		4: "OUTCOME_AMBIGUOUS",
+		5: "OUTCOME_UNAVAILABLE",
 	}
 	Outcome_value = map[string]int32{
 		"OUTCOME_UNSPECIFIED": 0,
@@ -112,6 +116,7 @@ var (
 		"OUTCOME_NOT_SENT":    2,
 		"OUTCOME_REJECTED":    3,
 		"OUTCOME_AMBIGUOUS":   4,
+		"OUTCOME_UNAVAILABLE": 5,
 	}
 )
 
@@ -1819,13 +1824,14 @@ const file_provider_v1_provider_proto_rawDesc = "" +
 	"\x1aCREDENTIAL_ACTION_REPLACED\x10\x02\x12\x1d\n" +
 	"\x19CREDENTIAL_ACTION_REMOVED\x10\x03\x12\x1a\n" +
 	"\x16CREDENTIAL_ACTION_KEPT\x10\x04\x12\x1c\n" +
-	"\x18CREDENTIAL_ACTION_STORED\x10\x05*|\n" +
+	"\x18CREDENTIAL_ACTION_STORED\x10\x05*\x95\x01\n" +
 	"\aOutcome\x12\x17\n" +
 	"\x13OUTCOME_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11OUTCOME_CONFIRMED\x10\x01\x12\x14\n" +
 	"\x10OUTCOME_NOT_SENT\x10\x02\x12\x14\n" +
 	"\x10OUTCOME_REJECTED\x10\x03\x12\x15\n" +
-	"\x11OUTCOME_AMBIGUOUS\x10\x04*\xb3\x01\n" +
+	"\x11OUTCOME_AMBIGUOUS\x10\x04\x12\x17\n" +
+	"\x13OUTCOME_UNAVAILABLE\x10\x05*\xb3\x01\n" +
 	"\x11TransactionStatus\x12\"\n" +
 	"\x1eTRANSACTION_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aTRANSACTION_STATUS_PENDING\x10\x01\x12\x1b\n" +

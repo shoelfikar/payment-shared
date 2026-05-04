@@ -248,6 +248,9 @@ enum NotCreatedReason {
   NOT_CREATED_REASON_NOT_SENT = 1;
   NOT_CREATED_REASON_REJECTED = 2;
   NOT_CREATED_REASON_NOT_FOUND = 3;
+  // The provider takes no requests from us right now. After this and NOT_SENT,
+  // another provider may get the payment.
+  NOT_CREATED_REASON_UNAVAILABLE = 4;
 }
 
 message Refund {

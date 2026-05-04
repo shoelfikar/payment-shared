@@ -177,6 +177,9 @@ enum Outcome {
   OUTCOME_REJECTED = 3;
   // Everything else. The transaction may exist.
   OUTCOME_AMBIGUOUS = 4;
+  // The provider refused the request because of our access to it or too many
+  // requests, so another provider may still take it. Only for a create.
+  OUTCOME_UNAVAILABLE = 5;
 }
 
 message Transaction {
